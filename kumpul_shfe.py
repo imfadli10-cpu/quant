@@ -16,7 +16,7 @@ SIMPAN
   raw/harian/shfe_stok/<tgl UTC>.parquet       stok mingguan (3 Jumat terakhir) + warrant harian (5 hari) format HTML baru, sel-per-sel:
                                               laporan (mingguan/harian), tanggal, tabel_ke, baris, kolom, teks
   --histori: raw/histori/shfe/kx_<tahun>.parquet (2002+) & stok_mingguan_<tahun>.parquet (format .dat, semua baris JSON asli)
-             upload per tahun, bisa dilanjutkan (tahun yang sudah ada dilewati kecuali tahun berjalan). bisa >5 jam dari server GitHub (lambat ke China) -> 4 permintaan paralel; terpotong = jalankan ulang (workflow manual).
+             + stok_mingguan_html_<tahun> (format HTML baru, 2025+, sel-per-sel) ; upload per tahun, bisa dilanjutkan (tahun yang sudah ada dilewati kecuali tahun berjalan). bisa >5 jam dari server GitHub (lambat ke China) -> 4 permintaan paralel; terpotong = jalankan ulang (workflow manual).
 JEBAKAN: angka kosong = '' ; baris 'DELIVERYMONTH' = '小计' (subtotal produk) & PRODUCTID '总计' (total bursa) ikut disimpan -> saring saat riset.
   Harga dalam YUAN/ton TERMASUK PPN 13% China (cek 17 Nov 2026: SHFE/kurs/1,13 = LME 3 bln, nikel 15.971 vs 15.990 USD); jam tutup 15:00 Beijing = 14:00 WIB (SEBELUM IDX tutup!) tapi ada
   sesi MALAM (21:00-01:00 Beijing) -> 'tanggal' = hari dagang SHFE (sesi malam dihitung ke hari berikutnya).
@@ -122,6 +122,11 @@ def stok_html(jenis, tgl):
     return out
 
 
+def stok_html_df(tgl):
+    x = stok_html("weeklystock", tgl)
+    return pd.DataFrame(x) if x else None
+
+
 def hari_kerja(a, b):
     return [x.date() for x in pd.bdate_range(a, b)]
 
@@ -160,11 +165,13 @@ if HISTORI:
         raise RuntimeError(f"upload {f.name} gagal terus")
 
     for th in range(2002, HARI_INI.year + 1):
-        for nama, fungsi, hari in (("kx", kx, None), ("stok_mingguan", stok_dat, "jumat")):
+        for nama, fungsi, hari in (("kx", kx, None), ("stok_mingguan", stok_dat, "jumat"), ("stok_mingguan_html", stok_html_df, "jumat")):
             f = folder / f"{nama}_{th}.parquet"
             if (f.exists() or f.name in sudah) and th < HARI_INI.year:
                 continue
             if nama == "stok_mingguan" and th < 2013:
+                continue
+            if nama == "stok_mingguan_html" and th < 2025:     # format HTML baru mulai ~akhir 2025 (JSON lama berhenti 2025)
                 continue
             t0, bag, gagal_beruntun = time.time(), [], 0
             tgl_list = hari_kerja(f"{th}-01-01", min(date(th, 12, 31), HARI_INI))
@@ -183,7 +190,12 @@ if HISTORI:
             if not bag:
                 print(f"   {nama} {th}: kosong")
                 continue
-            d = rapikan(pd.concat(bag, ignore_index=True))
+            d = pd.concat(bag, ignore_index=True)
+            if nama == "stok_mingguan_html":                 # sel-per-sel teks asli (TIDAK lewat rapikan: kolom teks jangan diubah ke angka)
+                for k in ("laporan", "kolom", "teks"):
+                    d[k] = d[k].astype("string")
+            else:
+                d = rapikan(d)
             d.to_parquet(f, index=False)
             unggah(f)
             print(f"   💾☁️  {nama} {th}: {d['tanggal'].nunique()} tanggal, {len(d):,} baris ({time.time() - t0:.0f} dtk)")
