@@ -11,7 +11,8 @@ Titik = koordinat KASAR sentra produksi (kabupaten), dipilih 29 Nov 2026 SEBELUM
 SIMPAN
   harian : raw/harian/hujan_komoditas/<tgl UTC>.parquet  14 hari lalu (jenis 'amatan', model cuaca terkini) + 16 hari RAMALAN (jenis 'ramalan')
            -> foto ramalan harian = data HANYA KE DEPAN (kejutan cuaca = amatan - ramalan sebelumnya).
-  --histori: raw/histori/hujan_komoditas/semua.parquet  ERA5 harian 1990-01-01 s/d ~7 hari lalu (per titik, jeda 65 dtk = pola ambil_cuaca).
+  --histori: raw/histori/hujan_komoditas/semua.parquet  ERA5 harian 1990-01-01 s/d ~7 hari lalu (per titik, jeda 65 dtk = pola ambil_cuaca);
+           tiap titik disimpan di data/raw/histori/hujan_komoditas/titik/ (lokal) -> bisa dilanjutkan; BATAS Open-Meteo ~16 titik x 36 thn per jam.
 Kolom: tanggal, titik, komoditas, wilayah, lintang, bujur, hujan_mm, suhu_rata, et0_mm, jenis, waktu_ambil.
 JEBAKAN: ERA5 = model (bukan alat ukur), resolusi ~25 km; hujan tropis lokal bisa meleset -> pakai agregat banyak titik/bulan.
 Cara pakai: python kumpul_hujan_komoditas.py  |  --tes  |  --histori (laptop/manual, ~35 menit)
@@ -93,15 +94,24 @@ if HISTORI:
     akhir = (date.today() - timedelta(days=7)).isoformat()
     folder = Path("data/raw/histori/hujan_komoditas")
     folder.mkdir(parents=True, exist_ok=True)
+    per_titik = folder / "titik"                     # tiap titik disimpan sendiri -> bisa dilanjutkan (batas Open-Meteo ~16 titik/jam, 29 Nov 2026)
+    per_titik.mkdir(parents=True, exist_ok=True)
     bag = []
     for _, m in (META.head(2) if TES else META).iterrows():
+        ft = per_titik / f"{m['titik']}.parquet"
+        if ft.exists() and not TES:
+            bag.append(pd.read_parquet(ft))
+            print(f"   ⏭️ {m['titik']:18s} sudah ada")
+            continue
         isi = minta("https://archive-api.open-meteo.com/v1/archive",
                     {"latitude": m["lintang"], "longitude": m["bujur"], "start_date": "1990-01-01", "end_date": akhir,
                      "daily": VAR, "timezone": "Asia/Jakarta"})
         if isi is None:
-            print(f"🛑 {m['titik']} gagal (batas Open-Meteo?) -> berhenti, JANGAN simpan histori bolong")
+            print(f"🛑 {m['titik']} gagal (batas Open-Meteo per jam?) -> berhenti; titik yang sudah ada tersimpan, jalankan lagi ~1 jam lagi")
             sys.exit(1)
         d = jadi_tabel(isi, m.to_dict())
+        if not TES:
+            d.to_parquet(ft, index=False)
         bag.append(d)
         print(f"   ✅ {m['titik']:18s} {len(d):,} hari, hujan rata {d['hujan_mm'].mean():.1f} mm/hari, kosong {d['hujan_mm'].isna().sum()}")
         time.sleep(5 if TES else 65)
