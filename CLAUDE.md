@@ -1173,6 +1173,10 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   (`riset_68_fears_wiki.py`, pra-reg `docs/prareg_68_fears_wiki.md` + adendum 53cdb3e SEBELUM data asli: skala tes tiruan diperbaiki ke per-SB, daya uji
   0,2%/sb → 76%). ❌ TIDAK LOLOS, tanpa efek: 835 hari 2015-07..2018-12: U1 T1→T3 +0,04%/unit (t NW +0,21; paruh −0,5/+0,8) | hari itu +0,12% t +0,83 (dugaan −,
   tidak terlihat) | FEARS mentah +0,59. Pembaca Wikipedia ≠ penjual saham panik (atau efek < 0,1%/sb). Potong-data identik.
+- **Riset #69 SELESAI: ARUS ASING MINGGUAN pasar saham (siaran pers BI, Senin–Kamis) → keranjang 30 minggu berikutnya** (`riset_69_arus_asing_mingguan.py`,
+  pra-reg `docs/prareg_69_arus_asing_mingguan.md` f49422c; pembagian SENDIRI latih 2020-03..2022-12, uji 2023+ DIKUNCI). ❌ TIDAK LOLOS. 126 mg, sb arus
+  3,05 T/mg, autokorelasi +0,11: U1 −0,25%/z t NW −1,02 (paruh −1,2/−0,2) | info minggu SAMA +1,06%/z t +4,14 (DATA VALID: asing beli ↔ saham naik) |
+  arus total −1,26. Seperti #54 (asing SBN): informasi arus asing SUDAH masuk harga minggu yang sama; tidak berlanjut. Potong-data identik.
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
