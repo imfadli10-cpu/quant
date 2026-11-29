@@ -711,12 +711,12 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
 - [x] ~~Histori hujan wilayah produksi~~ → LENGKAP 29 Nov 17:27 (laptop putaran 2): `semua.parquet` 390.775 baris, 29 titik, 1990-01-01..2026-11-22, 0 kosong;
   Grasberg 18,9 mm/hari (terbasah), Batu Hijau 4,2 (terkering) = wajar. Run server `histori_hujan.yml` yang bersamaan hanya menimpa isi sama. → cek `raw/histori/hujan_komoditas/semua.parquet` 29 titik,
   kekeringan 1997 & 2015 terlihat di titik sawit → lalu jalankan riset #66 (pra-reg 6c5e3a4, skrip `riset_66_kekeringan_sawit.py` SIAP, belum dites).
-- [ ] **Histori SHFE**: run ke-2 (29 Nov, 4 paralel) SUKSES ~1 jam: kx 2002–2026 + stok_mingguan (JSON) 2014–2025 = 37 file. CELAH: stok mingguan 2026
+- [x] ~~Histori SHFE~~ → LENGKAP 29 Nov (run ke-3 5 mnt: stok_mingguan_html 2025 & 2026). (Catatan lama:) run ke-2 (29 Nov, 4 paralel) SUKSES ~1 jam: kx 2002–2026 + stok_mingguan (JSON) 2014–2025 = 37 file. CELAH: stok mingguan 2026
   (format HTML baru ~akhir 2025+) → kode kini juga `stok_mingguan_html_<tahun>` (2025+) → pengguna JALANKAN `histori_shfe.yml` SEKALI LAGI (hanya 2025 html & 2026).
   (Catatan lama:) run pertama TERPOTONG 340 mnt (dibatalkan 12:56 UTC 27 Nov) setelah kx 2002–2018 + stok_mingguan 2014–2018 (stok mulai 2014-05-23).
   Kode kini 4 paralel → pengguna JALANKAN ULANG `histori_shfe.yml` (sisa 2019–2026). (Catatan lama:) run pertama 27 Nov 14:17 WIB LAMBAT (~15–20 mnt/tahun dari server GitHub) → pasti terpotong 340 mnt; kode kini 4 paralel → JALANKAN ULANG `histori_shfe.yml` setelah run pertama berhenti → cek `raw/histori/shfe/kx_2002..2026` & `stok_mingguan_*`
   di HF (tahun stok pertama yang ada?). Run harian pertama `kumpul_shfe.py` dari server: cek `raw/harian/shfe/<tgl>` & `shfe_stok` (server SHFE menerima GitHub?).
-- [ ] **Histori operasi moneter BI**: run ke-2 (3 paralel) → 2021–2025 MASUK (2021: 2.402 operasi, 1 tanpa tanggal). Sisa 2026 → JALANKAN SEKALI LAGI.
+- [x] ~~Histori operasi moneter BI~~ → LENGKAP 29 Nov (run ke-3, 62 mnt): 2019–2026 di `raw/histori/operasi_moneter/`. (Catatan lama:) run ke-2 (3 paralel) → 2021–2025 MASUK (2021: 2.402 operasi, 1 tanpa tanggal). Sisa 2026 → JALANKAN SEKALI LAGI.
   (Catatan lama:) run pertama TERPOTONG 340 mnt setelah 2019 (1.592 operasi) & 2020 (2.195; Mar 2020 = 165 ✓). Jumlah NYATA ~1.600–2.200
   operasi/thn (label per tahun 232/479 SALAH; total ~15 rb) → ~5,3 dtk/halaman. Kode kini 3 paralel + kolom `bulan_daftar` (bulan filter resmi) + pengurai
   tanggal lebih lentur ('27Agustus 2019', '28-Desember-2020', '4 Maret' tanpa tahun). File 2019/2020 TANPA bulan_daftar: 157 judul tanpa tanggal & 5 judul
