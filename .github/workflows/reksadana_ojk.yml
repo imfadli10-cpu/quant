@@ -22,4 +22,13 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           ANGGARAN_MENIT: "45"
-        run: python kumpul_reksadana_ojk.py
+        run: |
+          mkdir -p data/log/reksadana_ojk
+          set -o pipefail
+          python kumpul_reksadana_ojk.py 2>&1 | tee "data/log/reksadana_ojk/$(date -u +%Y-%m-%d_%H%M).txt"
+
+      - name: Simpan log ke gudang (supaya penyebab gagal bisa dibaca tanpa login GitHub)
+        if: always()
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python upload_satu.py data/log/reksadana_ojk

@@ -558,19 +558,23 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   harian punya file; validasi hijau (langkah validasi TANPA continue-on-error). Server BI & CBOE menerima GitHub.
   TEMUAN: job harian ~76 menit (bukan 35) dgn batas lama 90 → MEPET; langkah Wikipedia per saham ~35 mnt (429 Wikimedia) → batas job
   dinaikkan ke 150 & langkah Wikipedia dibatasi 45 mnt (22 Nov 2026). Cek run 23 Nov: job sukses & durasi wajar.
-- [ ] **Jumat 27 Nov – Senin 30 Nov 2026**: `reksadana_ojk.yml` (12:37 WIB) run pertama → cek server OJK menerima GitHub (callback 'All'),
+- [ ] **reksadana_ojk.yml GAGAL 27 & 28 Nov** (45 mnt, exit 1, TIDAK satu bulan pun terunggah). Dari laptop 29 Nov: server OJK SESEKALI mengirim grid
+  KOSONG ('0 items' → '710 baris vs 0 items'), lalu normal → kode kini mengulang tiap bulan s/d 3x + LOG run diunggah ke HF `log/reksadana_ojk/<tgl>.txt`
+  (log Actions butuh login). Cek run berikutnya: log & `raw/reksadana_ojk/indeks.parquet`. Masih gagal → jalankan dari laptop. (Rencana lama:) run pertama → cek server OJK menerima GitHub (callback 'All'),
   `raw/reksadana_ojk/indeks.parquet` bertambah ~50–60 bulan/run; histori 166 bulan lengkap ~3 run; job < 70 mnt. Gagal dari server → jalankan dari laptop.
-- [ ] **Sabtu 28 Nov 2026** (setelah ~11:45 WIB): `estimasi_idx.yml` run pertama → file `raw/estimasi_idx/2026-11-28.parquet`, ≥ 100 saham berisi.
-- [ ] **Sabtu 28 Nov 2026** (setelah ~13:00 WIB): `fundamental_idx.yml` → langkah BARU saham beredar, ALFRED (~13 mnt), OJK emisi
+- [x] ~~Sabtu 28 Nov `estimasi_idx.yml`~~ → SUKSES: 177 saham (earnings_estimate/eps_trend 141, rekomendasi 120). (Rencana lama:) run pertama → file `raw/estimasi_idx/2026-11-28.parquet`, ≥ 100 saham berisi.
+- [x] ~~Sabtu 28 Nov `fundamental_idx.yml`~~ → SUKSES 51 mnt (saham beredar, ALFRED 187 seri, OJK emisi 19 file, IMF dagang 617 rb baris). (Rencana lama:) langkah BARU saham beredar, ALFRED (~13 mnt), OJK emisi
   (hanya file baru) → cek durasi tiap langkah & file baru di HF (`raw/saham_beredar`, `raw/alfred/vintage`, `raw/ojk_emisi/arsip`);
   job total < 240 menit.
-- [ ] **Jumat 27 Nov 2026** (setelah ~08:40 WIB): `harian.yml` langkah BARU kepemilikan SBN → cek sukses & di HF ada `raw/kepemilikan_sbn/harian.parquet`
+- [x] ~~Jumat 27 Nov langkah BARU harian~~ → SEMUA SUKSES dari server (27 & 28 Nov): kepemilikan SBN 3.255 tgl (non-residen 25 Nov Rp929,88 T), operasi moneter
+  30 operasi, IndONIA 6 seri s/d 27 Nov + kurva pasar uang, MPOB 281 sel, SHFE kx 27 produk + stok, USDA PSD 1 versi. Server DJPPR/BI/MPOB/SHFE/USDA menerima GitHub.
+  validasi_harian kini juga memeriksa indonia, operasi_moneter, mpob, shfe (29 Nov; maks basi 14 hr utk libur panjang). (Rencana lama:) kepemilikan SBN → cek sukses & di HF ada `raw/kepemilikan_sbn/harian.parquet`
   + `indeks.parquet` (run pertama dari laptop 26 Nov TERPUTUS tanpa WARP: 38 file arsip sudah di HF, harian & indeks BELUM; run server mengunggah
   ulang semuanya dalam SATU commit). Cek: ~3.200 tanggal, non-residen terakhir ~Rp930 T, server DJPPR menerima GitHub.
   JUGA langkah BARU MPOB: `raw/harian/mpob/2026-11-27.parquet` ~280 sel (server MPOB menerima GitHub?).
   JUGA langkah BARU IndONIA: file `raw/harian/indonia/2026-11-27.parquet` (~2.400 hari) & `kurva_pasar_uang` ada; kalau sukses → tambah ke validasi_harian.
   JUGA langkah BARU operasi moneter BI: file `raw/harian/operasi_moneter/2026-11-27.parquet` ada (~30 operasi) = server BI menerima postback dari GitHub.
-- [ ] **Sabtu 28 Nov 2026**: cek jadwal cadangan `harian.yml` bekerja: hanya SATU run penuh per hari (run lain = job `cek` saja, ~1 mnt, 'sudah ada: true').
+- [x] ~~jadwal cadangan harian~~ → BEKERJA 28 Nov: 1 run penuh (07:58 UTC, 88 mnt; jadwal 00:17 terlambat ~7,7 jam!) + 1 run `cek` saja 9 dtk. (Rencana lama:): hanya SATU run penuh per hari (run lain = job `cek` saja, ~1 mnt, 'sudah ada: true').
   27 Nov: run harian jadwal tidak muncul s/d 12:44 WIB → langkah baru (kepemilikan SBN, operasi moneter, IndONIA, MPOB) BELUM teruji dari server → cek di run 27/28 Nov.
 - [ ] **Pantau beberapa hari**: `kumpul_opsi.py` dari server (21 Nov semua 49 kode gagal; 22 Nov PULIH: 34.649 kontrak, 426 dtk) &
   Kontan RSS (403 dari server, sudah diketahui). Centang setelah ~5 hari opsi berturut-turut normal.
@@ -667,11 +671,16 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
     Notebook (eksplorasi yang bisa dilihat langkah demi langkah), pustaka hmmlearn/PyWavelets/networkx.
   - RENCANA 4 TAHAP: (1) fondasi data panel terpadu & bersih → (2) eksplorasi multi-metode → (3) model gabungan banyak sinyal lemah →
     (4) validasi bertahun-tahun lewat data maju & paper trading. Pengumpulan data otomatis tetap jalan.
-- [ ] **Sabtu 28 Nov 2026**: `fundamental_idx.yml` langkah BARU `kumpul_imf_dagang.py` → `raw/imf_dagang/indeks.parquet` + 1 versi di HF (API IMF menerima GitHub?).
-- [ ] **Sabtu 28 Nov 2026**: run harian pertama `kumpul_usda_psd.py` → `raw/usda_psd/indeks.parquet` + 1 versi (~10 MB) di HF; hari berikutnya 'sudah tersimpan'.
-- [ ] **Histori SHFE**: run pertama 27 Nov 14:17 WIB LAMBAT (~15–20 mnt/tahun dari server GitHub) → pasti terpotong 340 mnt; kode kini 4 paralel → JALANKAN ULANG `histori_shfe.yml` setelah run pertama berhenti → cek `raw/histori/shfe/kx_2002..2026` & `stok_mingguan_*`
+- [x] ~~IMF dagang~~ SUKSES 28 Nov (1 versi, s/d 2026-07). (Rencana lama:) `kumpul_imf_dagang.py` → `raw/imf_dagang/indeks.parquet` + 1 versi di HF (API IMF menerima GitHub?).
+- [x] ~~USDA PSD~~ SUKSES 28 Nov (versi 2026-11-17, 2.095.339 baris). (Rencana lama:) `kumpul_usda_psd.py` → `raw/usda_psd/indeks.parquet` + 1 versi (~10 MB) di HF; hari berikutnya 'sudah tersimpan'.
+- [ ] **Histori SHFE**: run pertama TERPOTONG 340 mnt (dibatalkan 12:56 UTC 27 Nov) setelah kx 2002–2018 + stok_mingguan 2014–2018 (stok mulai 2014-05-23).
+  Kode kini 4 paralel → pengguna JALANKAN ULANG `histori_shfe.yml` (sisa 2019–2026). (Catatan lama:) run pertama 27 Nov 14:17 WIB LAMBAT (~15–20 mnt/tahun dari server GitHub) → pasti terpotong 340 mnt; kode kini 4 paralel → JALANKAN ULANG `histori_shfe.yml` setelah run pertama berhenti → cek `raw/histori/shfe/kx_2002..2026` & `stok_mingguan_*`
   di HF (tahun stok pertama yang ada?). Run harian pertama `kumpul_shfe.py` dari server: cek `raw/harian/shfe/<tgl>` & `shfe_stok` (server SHFE menerima GitHub?).
-- [ ] **Histori operasi moneter BI** (kode SIAP 27 Nov 2026, daftar mulai 2019): pengguna menjalankan workflow MANUAL `histori_operasi_moneter.yml`
+- [ ] **Histori operasi moneter BI**: run pertama TERPOTONG 340 mnt setelah 2019 (1.592 operasi) & 2020 (2.195; Mar 2020 = 165 ✓). Jumlah NYATA ~1.600–2.200
+  operasi/thn (label per tahun 232/479 SALAH; total ~15 rb) → ~5,3 dtk/halaman. Kode kini 3 paralel + kolom `bulan_daftar` (bulan filter resmi) + pengurai
+  tanggal lebih lentur ('27Agustus 2019', '28-Desember-2020', '4 Maret' tanpa tahun). File 2019/2020 TANPA bulan_daftar: 157 judul tanpa tanggal & 5 judul
+  salah tahun di sumber (2020 berisi '2019-01') → saat riset urai ulang judul dgn `tanggal_dari(judul, tahun_file)`. Pengguna JALANKAN ULANG (sisa 2021–2026, ~2 run).
+  (Catatan lama:) kode SIAP 27 Nov 2026, daftar mulai 2019: pengguna menjalankan workflow MANUAL `histori_operasi_moneter.yml`
   (Actions → Run workflow; ~3–4 jam) → cek `raw/histori/operasi_moneter/2019..2026.parquet` di HF, log 'jumlah tautan beda dgn label' & 'tanpa tabel'.
   Terputus → jalankan ulang (tahun yang sudah ada dilewati).
 - [ ] Ide tersimpan (perlu pra-registrasi sendiri): fitur "pembagi dividen" (#47/#48) untuk model penampang; riset kejutan rilis makro

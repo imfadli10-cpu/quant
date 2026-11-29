@@ -79,11 +79,16 @@ def tautan(html):
     return list(dict.fromkeys(re.findall(POLA_ITEM, html)))
 
 
-def tanggal_dari(judul):
-    m = re.search(r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", judul)
-    if m and m.group(2).lower() in BULAN:
+def tanggal_dari(judul, tahun_cadangan=None):
+    """'27 Agustus 2019' / '27Agustus 2019' / '28-Desember-2020' / '4 Maret' (tahun dari bulan_daftar bila ada)."""
+    for m in re.finditer(r"(\d{1,2})[\s\-]*([A-Za-z]+)[\s\-,]*(\d{4})?", judul):
+        if m.group(2).lower() not in BULAN:
+            continue
+        tahun = int(m.group(3)) if m.group(3) else tahun_cadangan
+        if tahun is None:
+            return pd.NaT
         try:
-            return pd.Timestamp(int(m.group(3)), BULAN[m.group(2).lower()], int(m.group(1)))
+            return pd.Timestamp(int(tahun), BULAN[m.group(2).lower()], int(m.group(1)))
         except ValueError:
             return pd.NaT
     return pd.NaT
@@ -100,45 +105,73 @@ def hidden(html):
     return {i["name"]: i.get("value", "") for i in BeautifulSoup(html, "lxml").find_all("input", {"type": "hidden"}) if i.get("name")}
 
 
+def satu_operasi(sesi, u):
+    """Buka satu halaman hasil -> (baris sel tabel, potongan html) atau None."""
+    r = minta(sesi, "GET", DASAR + u)
+    time.sleep(2)
+    if r is None:
+        return None
+    html = r.text
+    judul = JUDUL.get(u) or u.split("/")[-1].removesuffix(".aspx").replace("-", " ")     # <title> halaman kadang generik
+    # cadangan: HANYA potongan <table> (halaman utuh ~300 KB terlalu besar)
+    hal = {"url": u, "judul": judul, "html": "\n".join(re.findall(r"<table.*?</table>", html, re.S | re.I))}
+    try:
+        tabel = pd.read_html(io.StringIO(html), thousands=None, decimal="|")
+    except ValueError:
+        tabel = []
+    baris, ke = [], 0
+    for t in tabel:
+        isi = [str(x) for x in t.values.ravel().tolist()]
+        if sum(bool(re.match(r"\s*(hasil|pengumuman)\b", x, re.I)) for x in isi) >= max(2, len(isi) // 3):
+            continue                                # kotak daftar "terkait", bukan tabel hasil
+        for i in range(t.shape[0]):
+            for j in range(t.shape[1]):
+                v = t.iat[i, j]
+                if pd.isna(v):
+                    continue
+                baris.append({"url": u, "judul": judul, "tabel_ke": ke, "baris": i, "kolom": j,
+                              "teks": re.sub(r"\s+", " ", str(v)).strip(), "header": " | ".join(map(str, t.columns))[:300]})
+        ke += 1
+    return baris, hal
+
+
 def urai_operasi(sesi, daftar_url):
-    """Buka tiap halaman hasil -> (baris sel tabel, potongan html)."""
+    """Buka tiap halaman hasil -> (baris sel tabel, potongan html). Histori: 3 paralel (server BI ~18 dtk/halaman dari GitHub, 27 Nov 2026)."""
+    url = list(dict.fromkeys(daftar_url))
     baris, halaman = [], []
-    for n, u in enumerate(dict.fromkeys(daftar_url)):
-        r = minta(sesi, "GET", DASAR + u)
-        time.sleep(2)
-        if r is None:
-            continue
-        html = r.text
-        judul = JUDUL.get(u) or u.split("/")[-1].removesuffix(".aspx").replace("-", " ")     # <title> halaman kadang generik
-        # cadangan: HANYA potongan <table> (halaman utuh ~300 KB terlalu besar)
-        halaman.append({"url": u, "judul": judul, "html": "\n".join(re.findall(r"<table.*?</table>", html, re.S | re.I))})
-        try:
-            tabel = pd.read_html(io.StringIO(html), thousands=None, decimal="|")
-        except ValueError:
-            tabel = []
-        ke = 0
-        for t in tabel:
-            isi = [str(x) for x in t.values.ravel().tolist()]
-            if sum(bool(re.match(r"\s*(hasil|pengumuman)\b", x, re.I)) for x in isi) >= max(2, len(isi) // 3):
-                continue                                # kotak daftar "terkait", bukan tabel hasil
-            for i in range(t.shape[0]):
-                for j in range(t.shape[1]):
-                    v = t.iat[i, j]
-                    if pd.isna(v):
-                        continue
-                    baris.append({"url": u, "judul": judul, "tabel_ke": ke, "baris": i, "kolom": j,
-                                  "teks": re.sub(r"\s+", " ", str(v)).strip(), "header": " | ".join(map(str, t.columns))[:300]})
-            ke += 1
+    if HISTORI:
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        lokal = threading.local()
+
+        def kerja(u):
+            if not hasattr(lokal, "sesi"):
+                lokal.sesi = requests.Session()
+            return satu_operasi(lokal.sesi, u)
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            hasil = list(ex.map(kerja, url))
+    else:
+        hasil = [satu_operasi(sesi, u) for u in url]
+    for n, h in enumerate(hasil):
+        if h is not None:
+            baris += h[0]
+            halaman.append(h[1])
         if HISTORI and (n + 1) % 100 == 0:
-            print(f"      ... {n + 1} halaman hasil dibuka")
+            print(f"      ... {n + 1} halaman hasil diproses")
     return baris, halaman
 
 
-def rapikan(baris):
+def rapikan(baris, bulan_daftar=None):
+    """bulan_daftar: {url: Timestamp awal bulan filter resmi} (histori) -> kolom bulan_daftar + tahun cadangan utk judul tanpa tahun."""
     d = pd.DataFrame(baris)
     if d.empty:
         return d
-    d["tanggal_operasi"] = d["judul"].map(tanggal_dari).astype("datetime64[ns]")
+    if bulan_daftar:
+        d["bulan_daftar"] = d["url"].map(bulan_daftar).astype("datetime64[ns]")
+        d["tanggal_operasi"] = [tanggal_dari(j, b.year if pd.notna(b) else None) for j, b in zip(d["judul"], d["bulan_daftar"])]
+    else:
+        d["tanggal_operasi"] = d["judul"].map(tanggal_dari)
+    d["tanggal_operasi"] = pd.to_datetime(d["tanggal_operasi"]).astype("datetime64[ns]")
     d["jenis"] = d["judul"].map(jenis_dari)
     d["waktu_ambil"] = pd.Timestamp(SEKARANG).tz_localize(None).floor("s")
     for k in ["url", "judul", "teks", "header", "jenis"]:
@@ -202,12 +235,12 @@ if HISTORI:
         tautan_bln, label = daftar_bulan(sesi, 2020, 3)
         print(f"🧪 Maret 2020: {len(tautan_bln or [])} tautan (label {label}); membuka 12 halaman hasil pertama + 12 terakhir")
         b, _ = urai_operasi(sesi, (tautan_bln or [])[:12] + (tautan_bln or [])[-12:])
-        d = rapikan(b)
+        d = rapikan(b, {u: pd.Timestamp(2020, 3, 1) for u in (tautan_bln or [])})
         if d.empty:
             print("❌ tidak ada tabel")
             sys.exit(1)
         ringkas(d)
-        print(d.drop_duplicates("url")[["judul", "tanggal_operasi", "jenis"]].to_string())
+        print(d.drop_duplicates("url")[["judul", "tanggal_operasi", "bulan_daftar", "jenis"]].to_string())
         print("🧪 mode tes: tidak disimpan")
         sys.exit()
     from huggingface_hub import HfApi
@@ -231,7 +264,7 @@ if HISTORI:
         if (f.exists() or f.name in sudah) and th < hari_ini.year:
             print(f"   {th}: sudah ada, dilewati")
             continue
-        t0, tautan_th, selisih = time.time(), [], []
+        t0, tautan_th, selisih, peta_bulan = time.time(), [], [], {}
         for bl in range(1, 13):
             if date(th, bl, 1) > hari_ini:
                 break
@@ -241,9 +274,11 @@ if HISTORI:
             if label != len(tb):
                 selisih.append(f"{th}-{bl:02d}: {len(tb)} tautan vs label {label}")
             tautan_th += [u for u in tb if u not in tautan_th]
+            for u in tb:
+                peta_bulan.setdefault(u, pd.Timestamp(th, bl, 1))
             print(f"   {th}-{bl:02d}: {len(tb)} operasi (label {label})")
         b, hal = urai_operasi(sesi, tautan_th)
-        d = rapikan(b)
+        d = rapikan(b, peta_bulan)
         if d.empty:
             print(f"   {th}: kosong")
             continue

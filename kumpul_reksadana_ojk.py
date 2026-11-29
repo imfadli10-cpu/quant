@@ -176,7 +176,12 @@ for p in antre:
     if time.time() - MULAI > ANGGARAN:
         print(f"⏱️ anggaran {ANGGARAN / 60:.0f} menit habis; sisanya run berikutnya")
         break
-    d, info = ambil_bulan(p.year, p.month)
+    for coba in range(3):                          # server OJK SESEKALI mengirim grid kosong ('0 items') -> ulangi (28 Nov 2026)
+        d, info = ambil_bulan(p.year, p.month)
+        if d is not None or (p == akhir and "kosong" in str(info)):
+            break
+        print(f"   ↻ {p}: {info} -> coba lagi ({coba + 1}/3)")
+        time.sleep(30 * (coba + 1))
     if d is None:
         print(f"   ❌ {p}: {info}")
         gagal.append(f"{p}: {info}")

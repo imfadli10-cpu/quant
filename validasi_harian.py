@@ -77,6 +77,11 @@ cek("pangan",           "tanggal",     5,         10000,     ["wilayah"],       
 cek("jisdor",           "tanggal",     12,        20)
 cek("lelang_as",        "auction_date", 60,       50,        ["security_type"],   3)
 cek("putcall",          "tanggal",     6,         150,       ["produk"],          10)
+# ditambahkan 29 Nov 2026 setelah 2 hari sukses dari server; maks basi longgar utk libur panjang (Lebaran / Imlek China ~9 hari)
+cek("indonia",          "tanggal",     14,        2000,      ["seri"],            6)
+cek("operasi_moneter",  "tanggal_operasi", 14,    50,        ["url"],             10)
+cek("mpob",             "waktu_ambil", 2,         150)
+cek("shfe",             "tanggal",     14,        1000,      ["PRODUCTID"],       20)
 
 # Makro: semua 18 seri harus ada, dan suku bunga harian The Fed harus segar
 file_makro = list(Path("data/raw/makro").glob("*.parquet"))
