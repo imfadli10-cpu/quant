@@ -427,6 +427,11 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   per 40ft, 26 Nov 2026). Komposit dari meta-description (kalimat baku, ANDAL); rute diurai dari kalimat (nama rute dipasangkan dgn '$N' hanya kalau
   jumlahnya cocok; nama JALUR DAGANG 'Asia-Europe'/'Intra-Asia' dibuang) + kalimat asli disimpan. HANYA KE DEPAN (arsip tidak ada di sitemap).
   Kegunaan: biaya logistik, saham pelayaran IDX (SMDR, TMAS, HAIS, NELY), siklus dagang Asia (pra-Imlek).
+- `kumpul_wiki_ekonomi.py` (harian): PERHATIAN EKONOMI masyarakat = pembaca 59 artikel Wikipedia BAHASA INDONESIA (pengganti FEARS Da-Engelberg-Gao 2015):
+  takut 24 (resesi, inflasi, PHK, utang, pinjol, judi daring, penipuan...), investasi 21 (saham, reksa dana, emas, kripto, IHSG, BI, OJK...), konsumen 10 (BBM,
+  elpiji, beras, minyak goreng, cabai, THR, UMR, PPN, BLT), bencana 4 → `raw/harian/wiki_ekonomi` (30 hari) + `raw/histori/wiki_ekonomi/semua.parquet`
+  (218 rb baris sejak 2015-07). Judul KANONIK (judul pengalihan statistiknya ~0: 'Pertalite' → 'Produk bahan bakar minyak Pertamina'). JEBAKAN BESAR:
+  pembaca id.wikipedia ANJLOK ~90% 2020→2026 → hanya ukuran RELATIF; artikel ganti judul kehilangan histori (Covid-19). Cek hidup: Resesi 2020 15x lipat, PHK Apr 2020.
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
 Bulanan:
