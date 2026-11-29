@@ -193,10 +193,10 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   Cek 26 Nov 2026: indeks = ACT/360 (selisih maks 0,00002 pp vs IndONIA); IndONIA − suku bunga kebijakan (BIS) −1,09..+0,92 pp (di koridor;
   2021–22 −0,71 = banjir likuiditas); lonjakan > 0,5 pp kebanyakan MENJELANG LEBARAN (2018-06-08, 2022-04-28, 2025-03-27, 2026-03-17) = nyata.
   JIBOR: halaman ada tapi tanpa tabel (tidak diambil). BI-Rate: sudah ada di BIS WS_CBPOL.
-- `kumpul_reksadana_ojk.py` (workflow SENDIRI `reksadana_ojk.yml`, harian 05:37 UTC, anggaran 45 mnt): NAB & UNIT PENYERTAAN SETIAP REKSA DANA
+- `kumpul_reksadana_ojk.py` (LAPTOP, bulanan; workflow `reksadana_ojk.yml` manual saja karena server OJK menolak GitHub): NAB & UNIT PENYERTAAN SETIAP REKSA DANA
   per akhir bulan dari halaman publik OJK (reksadana.ojk.go.id, tanpa robots.txt; detail bulan = StatistikNABReksadanaPublicDetail.aspx?year=&month=,
   grid DevExpress; 'Page size: All' = callback `c0:KV|<n>;<kv>;GB|21;12|PAGERONCLICK5|PSP-1;` + SEMUA input hidden termasuk CallbackState) →
-  `raw/reksadana_ojk/bulan/<YYYY-MM>__<sha8>.parquet` (SETIAP versi; revisi bank kustodian) + `indeks.parquet`. Sejak 2013-01 (710 RD, Rp186 T) s/d
+  `raw/reksadana_ojk/bulan/<YYYY-MM>__<sha8>.parquet` (SETIAP versi; revisi bank kustodian) + `indeks.parquet`. SERVER OJK MENOLAK GitHub (ConnectTimeout, 29 Nov) → JALANKAN DARI LAPTOP. Sejak 2013-01 (710 RD, Rp186 T) s/d
   2026-10 (2.161 RD, Rp624 T; Equity 361, Fixed Income 528, Money Market 308, Index 115, ETF 48). RD NAB 0 ikut (bubar) = BEBAS PENYINTAS.
   Cek: jumlah baris = 'N items' & jumlah NAB/unit = [Total] resmi (selisih pembulatan sen). Server OJK ~30–60 dtk/bulan. Histori dicicil
   ~3 run. Terbit mulai tgl 8 bulan berikutnya (OJK) → pit: tersedia = waktu_ambil versi pertama (histori: 27 Nov 2026 = artefak, pakai tgl 8 m+1
@@ -576,7 +576,10 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   harian punya file; validasi hijau (langkah validasi TANPA continue-on-error). Server BI & CBOE menerima GitHub.
   TEMUAN: job harian ~76 menit (bukan 35) dgn batas lama 90 → MEPET; langkah Wikipedia per saham ~35 mnt (429 Wikimedia) → batas job
   dinaikkan ke 150 & langkah Wikipedia dibatasi 45 mnt (22 Nov 2026). Cek run 23 Nov: job sukses & durasi wajar.
-- [ ] **reksadana_ojk.yml GAGAL 27 & 28 Nov** (45 mnt, exit 1, TIDAK satu bulan pun terunggah). Dari laptop 29 Nov: server OJK SESEKALI mengirim grid
+- [ ] **REKSA DANA OJK = JALUR LAPTOP** (29 Nov, dari log `log/reksadana_ojk/2026-11-29_1046.txt`): server OJK TIDAK menjawab server GitHub (SEMUA
+  permintaan ConnectTimeout; dari laptop normal) = blokir per alamat → JANGAN ditembus. Jadwal workflow DIMATIKAN (manual saja). Histori dijalankan
+  dari laptop 29 Nov 18:40 (ANGGARAN_MENIT=170). RUTIN: tiap bulan setelah tgl ~8 jalankan `python kumpul_reksadana_ojk.py` di laptop (WARP mati).
+- [ ] (catatan lama) **reksadana_ojk.yml GAGAL 27 & 28 Nov** (45 mnt, exit 1, TIDAK satu bulan pun terunggah). Dari laptop 29 Nov: server OJK SESEKALI mengirim grid
   KOSONG ('0 items' → '710 baris vs 0 items'), lalu normal → kode kini mengulang tiap bulan s/d 3x + LOG run diunggah ke HF `log/reksadana_ojk/<tgl>.txt`
   (log Actions butuh login). Cek run berikutnya: log & `raw/reksadana_ojk/indeks.parquet`. Masih gagal → jalankan dari laptop. (Rencana lama:) run pertama → cek server OJK menerima GitHub (callback 'All'),
   `raw/reksadana_ojk/indeks.parquet` bertambah ~50–60 bulan/run; histori 166 bulan lengkap ~3 run; job < 70 mnt. Gagal dari server → jalankan dari laptop.

@@ -1,8 +1,8 @@
 name: Reksa dana OJK (NAB & unit per reksa dana, bulanan)
 
 on:
-  schedule:
-    - cron: "37 5 * * *"    # tiap hari 12:37 WIB: histori 2013+ dicicil (anggaran 45 mnt/run), lalu tangkap bulan baru (~tgl 8) & revisi
+  # JADWAL DIMATIKAN 29 Nov 2026: server OJK TIDAK menjawab koneksi dari server GitHub (log: ConnectTimeout semua permintaan; dari laptop normal)
+  # -> jalankan dari LAPTOP: python kumpul_reksadana_ojk.py (bulanan setelah tgl ~8). Workflow ini disisakan untuk percobaan manual.
   workflow_dispatch:
 
 jobs:
