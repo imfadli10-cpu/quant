@@ -92,7 +92,7 @@ for m in D.dropna().index:
         continue
     t0, t1 = awal[b0], awal[b1]
     rs = (adj.loc[t1] / adj.loc[t0] - 1).dropna()
-    if len(rs) < 3:
+    if len(rs) < 2:                                   # adendum SEBELUM data asli: >= 2 saham (AALI & LSIP sejak 2002; SGRO 2007)
         continue
     baris.append({"m": m, "D": D[m], "y": rs.mean() - (pasar[t1] / pasar[t0] - 1), "n": len(rs)})
 d = pd.DataFrame(baris).set_index("m")
