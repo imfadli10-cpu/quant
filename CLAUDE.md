@@ -1111,6 +1111,11 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   0c257b1). ❌ TIDAK LOLOS, arah BERLANJUT (Kim-Rhee), bukan memantul. 285 peristiwa likuid 2002–2018, portofolio kalender: U1 H=20 −1,62%/bln t −1,50
   (daya uji rendah, tiruan +5% → t 2,9) | U2 H=60 −1,49%/bln t −1,97 | per peristiwa +60 hr −3,3% (median −5,6%); d+1 +0,66% (tak bisa dibeli).
   Membeli setelah anjlok TIDAK menguntungkan (searah momentum/#2). Potong-data identik. Kandidat fitur 'hindari' (pra-reg baru).
+- **Riset #65 SELESAI: momentum TEMAN dari jaringan korelasi (Ali-Hirshleifer 2020; Cohen-Frazzini 2008)** (`riset_65_teman_korelasi.py`, pra-reg
+  `docs/prareg_65_teman_korelasi.md` 07581fc). ❌ TIDAK LOLOS (searah, lemah). Teman = 10 saham dgn korelasi return harian RESIDUAL 250 hr tertinggi
+  (kor rata +0,16; 23% se-sektor vs acak 9% = struktur nyata tapi lemah). 158 bln, ~98 saham: U1 IC +0,028 t +1,82 (paruh 0,8/1,8) | U2 kontrol r0 & S1
+  t +1,35 (r0 t +2,46, S1 t +4,47) | U3 bersih −0,32%/bln t −0,88 (biaya 1,03%). Bersama #59 (sektor, t +1,40): penyebaran info antar saham IDX
+  TIDAK terbukti; momentum SENDIRI lebih kuat. Potong-data: IC identik (biaya beda tipis, sebab #46). Uji ulang dgn kepemilikan bersama/grup konglomerasi.
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
