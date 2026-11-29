@@ -681,7 +681,8 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
     (4) validasi bertahun-tahun lewat data maju & paper trading. Pengumpulan data otomatis tetap jalan.
 - [x] ~~IMF dagang~~ SUKSES 28 Nov (1 versi, s/d 2026-07). (Rencana lama:) `kumpul_imf_dagang.py` → `raw/imf_dagang/indeks.parquet` + 1 versi di HF (API IMF menerima GitHub?).
 - [x] ~~USDA PSD~~ SUKSES 28 Nov (versi 2026-11-17, 2.095.339 baris). (Rencana lama:) `kumpul_usda_psd.py` → `raw/usda_psd/indeks.parquet` + 1 versi (~10 MB) di HF; hari berikutnya 'sudah tersimpan'.
-- [ ] **Histori hujan wilayah produksi**: run 29 Nov berjalan (21/29 titik 17:17 WIB; semua 14 titik sawit ADA → #66 sudah dijalankan). Cek semua.parquet 29 titik. → cek `raw/histori/hujan_komoditas/semua.parquet` 29 titik,
+- [x] ~~Histori hujan wilayah produksi~~ → LENGKAP 29 Nov 17:27 (laptop putaran 2): `semua.parquet` 390.775 baris, 29 titik, 1990-01-01..2026-11-22, 0 kosong;
+  Grasberg 18,9 mm/hari (terbasah), Batu Hijau 4,2 (terkering) = wajar. Run server `histori_hujan.yml` yang bersamaan hanya menimpa isi sama. → cek `raw/histori/hujan_komoditas/semua.parquet` 29 titik,
   kekeringan 1997 & 2015 terlihat di titik sawit → lalu jalankan riset #66 (pra-reg 6c5e3a4, skrip `riset_66_kekeringan_sawit.py` SIAP, belum dites).
 - [ ] **Histori SHFE**: run ke-2 (29 Nov, 4 paralel) SUKSES ~1 jam: kx 2002–2026 + stok_mingguan (JSON) 2014–2025 = 37 file. CELAH: stok mingguan 2026
   (format HTML baru ~akhir 2025+) → kode kini juga `stok_mingguan_html_<tahun>` (2025+) → pengguna JALANKAN `histori_shfe.yml` SEKALI LAGI (hanya 2025 html & 2026).
