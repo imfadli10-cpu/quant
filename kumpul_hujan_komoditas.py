@@ -15,7 +15,7 @@ SIMPAN
            tiap titik disimpan di data/raw/histori/hujan_komoditas/titik/ (lokal) -> bisa dilanjutkan; BATAS Open-Meteo ~16 titik x 36 thn per jam.
 Kolom: tanggal, titik, komoditas, wilayah, lintang, bujur, hujan_mm, suhu_rata, et0_mm, jenis, waktu_ambil.
 JEBAKAN: ERA5 = model (bukan alat ukur), resolusi ~25 km; hujan tropis lokal bisa meleset -> pakai agregat banyak titik/bulan.
-Cara pakai: python kumpul_hujan_komoditas.py  |  --tes  |  --histori (laptop/manual, ~35 menit)
+Cara pakai: python kumpul_hujan_komoditas.py  |  --tes  |  --histori (workflow MANUAL histori_hujan.yml; tiap titik langsung ke gudang, bisa dilanjutkan; ~2 jam krn batas per jam)
 """
 import sys
 import time
@@ -91,27 +91,55 @@ def jadi_tabel(isi, meta):
 
 WAKTU = pd.Timestamp(SEKARANG).tz_localize(None).floor("s")
 if HISTORI:
+    # Tiap titik langsung ke gudang (raw/histori/hujan_komoditas/titik/<titik>.parquet) -> bisa dilanjutkan dari mana saja (laptop/server).
+    # Batas Open-Meteo ~16 titik x 36 thn per jam (29 Nov 2026) -> saat dibatasi TUNGGU 30 mnt lalu lanjut (maks 8x), bukan berhenti.
     akhir = (date.today() - timedelta(days=7)).isoformat()
     folder = Path("data/raw/histori/hujan_komoditas")
-    folder.mkdir(parents=True, exist_ok=True)
-    per_titik = folder / "titik"                     # tiap titik disimpan sendiri -> bisa dilanjutkan (batas Open-Meteo ~16 titik/jam, 29 Nov 2026)
+    per_titik = folder / "titik"
     per_titik.mkdir(parents=True, exist_ok=True)
-    bag = []
+    REPO = "fadli-sparks/quant-data"
+    api_hf = token = None
+    if not TES:
+        import os
+        from huggingface_hub import HfApi, hf_hub_download
+        token = os.environ.get("HF_TOKEN") or Path("kunci_hf.txt").read_text().strip()
+        api_hf = HfApi(token=token)
+        di_gudang = {Path(x).stem for x in api_hf.list_repo_files(REPO, repo_type="dataset")
+                     if x.startswith("raw/histori/hujan_komoditas/titik/")}
+        print(f"☁️  {len(di_gudang)} titik sudah di gudang")
+    bag, tunggu = [], 0
     for _, m in (META.head(2) if TES else META).iterrows():
         ft = per_titik / f"{m['titik']}.parquet"
-        if ft.exists() and not TES:
+        if not TES and m["titik"] in di_gudang:
+            if not ft.exists():
+                ft.write_bytes(Path(hf_hub_download(REPO, f"raw/histori/hujan_komoditas/titik/{ft.name}", repo_type="dataset",
+                                                    token=token)).read_bytes())
             bag.append(pd.read_parquet(ft))
             print(f"   ⏭️ {m['titik']:18s} sudah ada")
             continue
-        isi = minta("https://archive-api.open-meteo.com/v1/archive",
-                    {"latitude": m["lintang"], "longitude": m["bujur"], "start_date": "1990-01-01", "end_date": akhir,
-                     "daily": VAR, "timezone": "Asia/Jakarta"})
+        while True:
+            isi = minta("https://archive-api.open-meteo.com/v1/archive",
+                        {"latitude": m["lintang"], "longitude": m["bujur"], "start_date": "1990-01-01", "end_date": akhir,
+                         "daily": VAR, "timezone": "Asia/Jakarta"})
+            if isi is not None or TES or tunggu >= 8:
+                break
+            tunggu += 1
+            print(f"   ⏸️ {m['titik']}: dibatasi Open-Meteo -> tunggu 30 mnt ({tunggu}/8)")
+            time.sleep(1800)
         if isi is None:
-            print(f"🛑 {m['titik']} gagal (batas Open-Meteo per jam?) -> berhenti; titik yang sudah ada tersimpan, jalankan lagi ~1 jam lagi")
+            print(f"🛑 {m['titik']} gagal -> berhenti; titik yang sudah ada TERSIMPAN di gudang, jalankan lagi nanti")
             sys.exit(1)
         d = jadi_tabel(isi, m.to_dict())
         if not TES:
             d.to_parquet(ft, index=False)
+            for _ in range(4):
+                try:
+                    api_hf.upload_file(path_or_fileobj=str(ft), path_in_repo=f"raw/histori/hujan_komoditas/titik/{ft.name}",
+                                       repo_id=REPO, repo_type="dataset", commit_message=f"Hujan histori {m['titik']}")
+                    break
+                except Exception as e:
+                    print(f"   ⚠️ upload {ft.name}: {type(e).__name__}, coba lagi 60 dtk")
+                    time.sleep(60)
         bag.append(d)
         print(f"   ✅ {m['titik']:18s} {len(d):,} hari, hujan rata {d['hujan_mm'].mean():.1f} mm/hari, kosong {d['hujan_mm'].isna().sum()}")
         time.sleep(5 if TES else 65)
@@ -122,7 +150,9 @@ if HISTORI:
         print("🧪 mode tes: tidak disimpan")
         sys.exit()
     d.to_parquet(folder / "semua.parquet", index=False)
-    print(f"💾 {folder}/semua.parquet: {len(d):,} baris, {d['titik'].nunique()} titik, {d['tanggal'].min():%Y-%m-%d}..{d['tanggal'].max():%Y-%m-%d}")
+    api_hf.upload_file(path_or_fileobj=str(folder / "semua.parquet"), path_in_repo="raw/histori/hujan_komoditas/semua.parquet",
+                       repo_id=REPO, repo_type="dataset", commit_message="Hujan histori semua titik")
+    print(f"💾☁️ semua.parquet: {len(d):,} baris, {d['titik'].nunique()} titik, {d['tanggal'].min():%Y-%m-%d}..{d['tanggal'].max():%Y-%m-%d}")
     sys.exit()
 
 # ===== harian: satu permintaan semua titik (pola kumpul_cuaca_harian.py)

@@ -417,7 +417,8 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
 - `kumpul_hujan_komoditas.py` (harian, detik): CUACA di 29 titik WILAYAH PRODUKSI (bukan kota; koordinat kasar kabupaten dipilih SEBELUM data dilihat):
   sawit 14 (Riau, Jambi, Sumsel, Sumut, Kalbar, Kalteng, Kaltim, Sabah, Sarawak, Johor), batu bara 6 (Kukar, Berau, Sangatta, Tabalong, Tanbu, Muara Enim),
   nikel 5 (Morowali, Kolaka, Sorowako, Weda, Obi), timah 2 (Bangka, Belitung), tembaga 2 (Grasberg, Batu Hijau) → `raw/harian/hujan_komoditas/<tgl>`
-  (14 hari 'amatan' + 16 hari 'ramalan' = foto ramalan HANYA KE DEPAN) + `raw/histori/hujan_komoditas/semua.parquet` (`--histori`, ERA5 1990+, laptop).
+  (14 hari 'amatan' + 16 hari 'ramalan' = foto ramalan HANYA KE DEPAN) + `raw/histori/hujan_komoditas/semua.parquet` + `titik/<titik>.parquet` (`--histori`, ERA5 1990+, workflow MANUAL `histori_hujan.yml`;
+  tiap titik langsung ke gudang; batas Open-Meteo ~16 titik × 36 thn per JAM → skrip menunggu 30 mnt lalu lanjut; dari laptop 29 Nov putus koneksi/sleep).
   Variabel hujan_mm, suhu_rata, et0_mm → NERACA AIR (hujan − ET0). Mekanisme: kekeringan → produksi tandan sawit turun 6–24 bln kemudian; hujan lebat →
   tambang terbuka & pengapalan terhenti. Cek: Riau 7,7 mm/hari ≈ 2.800 mm/thn (wajar). Wikidata kepemilikan emiten (P127/P749) DICEK 29 Nov: hanya
   87/46 emiten → terlalu tipis untuk riset grup konglomerasi (tidak diambil).
@@ -680,6 +681,8 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
     (4) validasi bertahun-tahun lewat data maju & paper trading. Pengumpulan data otomatis tetap jalan.
 - [x] ~~IMF dagang~~ SUKSES 28 Nov (1 versi, s/d 2026-07). (Rencana lama:) `kumpul_imf_dagang.py` → `raw/imf_dagang/indeks.parquet` + 1 versi di HF (API IMF menerima GitHub?).
 - [x] ~~USDA PSD~~ SUKSES 28 Nov (versi 2026-11-17, 2.095.339 baris). (Rencana lama:) `kumpul_usda_psd.py` → `raw/usda_psd/indeks.parquet` + 1 versi (~10 MB) di HF; hari berikutnya 'sudah tersimpan'.
+- [ ] **Histori hujan wilayah produksi**: pengguna menjalankan `histori_hujan.yml` (~2 jam) → cek `raw/histori/hujan_komoditas/semua.parquet` 29 titik,
+  kekeringan 1997 & 2015 terlihat di titik sawit → lalu jalankan riset #66 (pra-reg 6c5e3a4, skrip `riset_66_kekeringan_sawit.py` SIAP, belum dites).
 - [ ] **Histori SHFE**: run pertama TERPOTONG 340 mnt (dibatalkan 12:56 UTC 27 Nov) setelah kx 2002–2018 + stok_mingguan 2014–2018 (stok mulai 2014-05-23).
   Kode kini 4 paralel → pengguna JALANKAN ULANG `histori_shfe.yml` (sisa 2019–2026). (Catatan lama:) run pertama 27 Nov 14:17 WIB LAMBAT (~15–20 mnt/tahun dari server GitHub) → pasti terpotong 340 mnt; kode kini 4 paralel → JALANKAN ULANG `histori_shfe.yml` setelah run pertama berhenti → cek `raw/histori/shfe/kx_2002..2026` & `stok_mingguan_*`
   di HF (tahun stok pertama yang ada?). Run harian pertama `kumpul_shfe.py` dari server: cek `raw/harian/shfe/<tgl>` & `shfe_stok` (server SHFE menerima GitHub?).

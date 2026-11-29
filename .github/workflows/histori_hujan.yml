@@ -1,0 +1,25 @@
+name: Isi histori cuaca wilayah produksi komoditas (ERA5 1990+)
+
+on:
+  workflow_dispatch:         # manual; titik yang sudah ada di gudang dilewati (bisa diulang)
+
+jobs:
+  isi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install library
+        run: pip install -r requirements.txt
+
+      - name: Isi histori 29 titik (tiap titik langsung ke gudang; tunggu saat dibatasi Open-Meteo)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python kumpul_hujan_komoditas.py --histori
