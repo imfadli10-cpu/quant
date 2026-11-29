@@ -11,7 +11,7 @@ SIMPAN raw/histori/bi_aliran_asing/teks.parquet (judul, url, tanggal_rilis, teks
          cds5y_bps, rupiah_tutup, rupiah_buka, yield_sbn10_tutup, dxy, yield_ust10.
 JEBAKAN: kalimat SRBI kadang tanpa kata 'beli/jual' sendiri ('serta beli neto Rp2,23 T di pasar saham dan Rp9,16 T di SRBI' -> arah SRBI = arah
   frasa sebelumnya); angka format Indonesia (koma desimal); data mingguan = 'data transaksi' tgl Senin–Kamis, YTD = 'data setelmen'.
-Cara pakai: python kumpul_bi_aliran_asing.py --histori [--tes = Jun 2024 & Mar 2020, tanpa simpan]
+Cara pakai: python kumpul_bi_aliran_asing.py --histori | --urai-ulang (dari teks tersimpan) [--tes = Jun 2024 & Mar 2020, tanpa simpan]
 """
 import html as htmllib
 import re
@@ -89,27 +89,57 @@ def tanggal_judul(j):
     return pd.Timestamp(int(m.group(3)), BULAN[m.group(2).lower()], int(m.group(1))) if m and m.group(2).lower() in BULAN else pd.NaT
 
 
+PASAR = r"(Surat Berharga Negara|SBN|[Ss]aham|SRBI|Sekuritas Rupiah Bank Indonesia)(?: \((?:SBN|SRBI)\))?"
+ARAH = r"(?:((?i:beli|jual|jula)) neto|net ((?i:beli|jual)))"   # 'jula' salah ketik (30 Apr 2021); 'Jual' huruf besar (25 Sep 2020)
+NILAI = r"(?:Rp\.?\s?)?([\d.,]+) (triliun|miliar)"                # 'Rp' kadang hilang ('sebesar 2,97 triliun', 27 Mei 2022)
+
+
+def rp(n, satuan):
+    return angka(n) / (1000 if satuan == "miliar" else 1)       # 'Rp531,66 miliar' (12 Jun 2020)
+
+
+def tanda(a):
+    return 1 if a.lower() == "beli" else -1
+
+
 def urai(teks):
-    """-> list (kunci, nilai, potongan). Dua format: 2024 'beli neto Rp2,23 triliun di pasar saham' & 2020 'net jual ... di pasar saham sebesar Rp0,07 triliun'."""
+    """-> list (kunci, nilai, potongan). Format: 2024 'beli neto Rp2,23 triliun di pasar saham'; 2020 'net jual ... di pasar saham sebesar Rp0,07 triliun';
+    2025 daftar 'di pasar SRBI, SBN dan saham masing-masing sebesar Rp10,47 triliun, Rp7,84 triliun dan Rp5,73 triliun'."""
     out = []
-    bagi = re.split(r"Selama (?:tahun )?\d{4}", teks, maxsplit=1)
-    arah_kata = r"(?:(beli|jual) neto|net (beli|jual))"
+    bagi = re.split(r"(?i:selama (?:tahun )?\d{4})|sepanjang tahun \d{4}|Aliran neto asing sepanjang|data setelmen s\.d\.?[^(]{0,30}\(ytd\)", teks, maxsplit=1)
     for awalan, bag in (("mingguan", bagi[0]), ("ytd", bagi[1] if len(bagi) > 1 else "")):
-        m = re.search(r"nonresiden (?:di pasar keuangan domestik )?(?:tercatat )?" + arah_kata + r"(?: sebesar)? (?:Rp\.?\s?)?([\d.,]+) triliun", bag)        # 'Rp' kadang hilang (7 Jun 2024: 'beli neto 2,42 triliun')
+        m = re.search(r"nonresiden (?:di pasar keuangan (?:domestik )?)?(?:secara agregat )?(?:tercatat )?" + ARAH +
+                      r"(?: sebesar)? (?:Rp\.?\s?)?([\d.,]+) (triliun|miliar)", bag)        # 'Rp' kadang hilang (7 Jun 2024: 'beli neto 2,42 triliun')
         if m:
-            out.append((f"{awalan}_total", (1 if (m.group(1) or m.group(2)) == "beli" else -1) * angka(m.group(3)), m.group(0)))
-        arah = (m.group(1) or m.group(2)) if m else None
-        pola = (r"(?:" + arah_kata + r" )?(?:sebesar )?(?:Rp\.?\s?([\d.,]+) triliun (?:di|pada) (?:pasar )?(SBN|saham|SRBI|Sekuritas Rupiah Bank Indonesia)"
-                r"|(?:di|pada) (?:pasar )?(SBN|saham|SRBI|Sekuritas Rupiah Bank Indonesia) sebesar Rp\.?\s?([\d.,]+) triliun)")
+            out.append((f"{awalan}_total", tanda((m.group(1) or m.group(2)).lower().replace("jula", "jual")) * rp(m.group(3), m.group(4)), m.group(0)))
+        arah = ((m.group(1) or m.group(2)).lower().replace("jula", "jual")) if m else None
+        sudah = set()
+        # bentuk daftar 'masing-masing sebesar'
+        for f in re.finditer(ARAH + r"? ?di pasar ([A-Za-z ,]+?) masing-masing sebesar ((?:" + NILAI + r"(?:,\s*|\s+dan\s+)?)+)", bag):
+            a = (f.group(1) or f.group(2) or arah or "").lower().replace("jula", "jual")
+            nama = [x.strip() for x in re.split(r",|\bdan\b", f.group(3)) if x.strip()]
+            nilai = re.findall(NILAI, f.group(4))
+            if a and len(nama) == len(nilai):
+                for nm, (n, s) in zip(nama, nilai):
+                    k = f"{awalan}_{ {'sekuritas rupiah bank indonesia': 'srbi'}.get(nm.lower(), nm.lower()) }".replace(" ", "")
+                    out.append((k, tanda(a) * rp(n, s), f.group(0)[:200]))
+                    sudah.add(k)
+        pola = (r"(?:" + ARAH + r" )?(?:sebesar )?(?:" + NILAI + r" (?:(?:di|pada) )?(?:pasar )?" + PASAR +
+                r"|(?:di|pada) (?:pasar )?" + PASAR + r" (?:" + ARAH + r" )?sebesar " + NILAI + r")")
         for f in re.finditer(pola, bag):
-            arah = f.group(1) or f.group(2) or arah
+            g = f.groups()
+            arah = (g[0] or g[1] or g[6] or g[7] or arah or "").lower().replace("jula", "jual") or None
             if arah is None:
                 continue
-            nilai, pasar = (f.group(3), f.group(4)) if f.group(3) else (f.group(6), f.group(5))
-            pasar = {"Sekuritas Rupiah Bank Indonesia": "srbi"}.get(pasar, pasar.lower())
-            if any(k == f"{awalan}_{pasar}" for k, _, _ in out):
+            if g[2]:
+                n, s, ps = g[2], g[3], g[4]
+            else:
+                n, s, ps = g[8], g[9], g[5]
+            k = f"{awalan}_" + {"sekuritas rupiah bank indonesia": "srbi", "surat berharga negara": "sbn"}.get(ps.lower(), ps.lower())
+            if k in sudah:
                 continue                                  # ambil penyebutan PERTAMA (data transaksi), bukan setelmen
-            out.append((f"{awalan}_{pasar}", (1 if arah == "beli" else -1) * angka(nilai), f.group(0)))
+            sudah.add(k)
+            out.append((k, tanda(arah) * rp(n, s), f.group(0)))
     for kunci, pola in (("cds5y_bps", r"CDS[^.]*?(?:sebesar|ke) ([\d.,]+) bps"),
                         ("rupiah_tutup", r"ditutup[^.]{0,40}?Rp\.?\s?(\d{1,2}\.\d{3})"),
                         ("rupiah_buka", r"dibuka[^.]{0,40}?Rp\.?\s?(\d{1,2}\.\d{3})"),
@@ -128,6 +158,26 @@ def tanggal_teks(teks):
     return pd.Timestamp(int(m.group(3)), BULAN[m.group(2).lower()], int(m.group(1))) if m and m.group(2).lower() in BULAN else pd.NaT
 
 
+if "--urai-ulang" in sys.argv:                           # urai ulang dari teks ASLI tersimpan (tanpa mengunduh lagi)
+    T = pd.read_parquet("data/raw/histori/bi_aliran_asing/teks.parquet")
+    A = pd.DataFrame([{"tanggal_rilis": r.tanggal_rilis, "kunci": k, "nilai": v, "potongan": pot}
+                      for r in T.itertuples() for k, v, pot in urai(r.teks)])
+    A["tanggal_rilis"] = pd.to_datetime(A["tanggal_rilis"]).astype("datetime64[ns]")
+    for k in ("kunci", "potongan"):
+        A[k] = A[k].astype("string")
+    w = A[A["kunci"].str.startswith("mingguan")].pivot_table(index="tanggal_rilis", columns="kunci", values="nilai", aggfunc="first")
+    kom = [c for c in ("mingguan_saham", "mingguan_sbn", "mingguan_srbi") if c in w]
+    selisih = (w["mingguan_total"] - w[kom].sum(axis=1, min_count=2)).abs()
+    print(f"✅ {T['url'].nunique()} rilis; mingguan_saham {w['mingguan_saham'].notna().sum()}, total {w['mingguan_total'].notna().sum()}")
+    print(f"   cek identitas total = saham+SBN(+SRBI): {int((selisih <= 0.05).sum())} cocok, {int((selisih > 0.05).sum())} TIDAK cocok")
+    for d, v in selisih[selisih > 0.05].items():
+        print(f"     ⚠️ {d:%Y-%m-%d}: selisih {v:.2f} T  " + " ".join(f"{c[9:]} {w.at[d, c]:+.2f}" for c in w.columns if pd.notna(w.at[d, c])))
+    s = w["mingguan_saham"].dropna()
+    print(f"   arus saham asing mingguan: median {s.median():+.2f} T, min {s.min():+.2f} ({s.idxmin():%Y-%m-%d}), maks {s.max():+.2f} ({s.idxmax():%Y-%m-%d})")
+    if "--tes" not in sys.argv:
+        A.to_parquet("data/raw/histori/bi_aliran_asing/angka.parquet", index=False)
+        print("💾 angka.parquet ditulis ulang")
+    sys.exit()
 if "--histori" not in sys.argv:
     print("Seri DIHENTIKAN BI sejak Maret 2026 -> hanya mode --histori")
     sys.exit()

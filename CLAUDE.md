@@ -438,7 +438,13 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   inflasi_sph_mtm 2020). = SATU-SATUNYA arus asing pasar SAHAM gratis yang terambil (IDX & portal OJK memblokir). Filter resmi daftar siaran pers
   (kata kunci + tanggal dd/mm/yyyy). DUA FORMAT: 2020 'net jual ... di pasar saham sebesar Rp0,07 triliun' vs 2024 'jual neto Rp1,45 triliun di pasar
   saham'; arah SRBI kadang ikut frasa sebelumnya; 'Rp' kadang HILANG (7 Jun 2024); judul tanpa tanggal → tanggal dari 'Pada pagi hari Jumat, ...'.
-  Data transaksi Senin–Kamis, terbit Jumat. SELURUHNYA periode uji 2019+ → riset butuh pembagian sendiri. BI juga menautkan data SRBI mingguan di
+  Data transaksi Senin–Kamis, terbit Jumat. SELURUHNYA periode uji 2019+ → riset butuh pembagian sendiri.
+  HASIL 29 Nov: 288 rilis (2020-03-20..2026-02-27), arus saham mingguan 284 (4 rilis Feb 2026 memang tanpa arus); CEK IDENTITAS total = saham+SBN(+SRBI):
+  282 cocok, 1 tidak (27 Mar 2020: TIDAK konsisten di sumber). Ekstrem: −16,04 T (11 Agu 2023), +9,96 T (8 Okt 2021). VARIASI TULISAN yang ditangani:
+  'Jual' huruf besar (25 Sep 2020 — dulu SALAH TANDA +1,68!), 'jula', 'miliar', tanpa 'Rp', '(SBN)/(SRBI)', 'Surat Berharga Negara', 'masing-masing sebesar'
+  (daftar), penanda YTD 'sepanjang tahun'/'selama 2021 (ytd)'/'s.d ... (ytd)' (11 Apr 2025: YTD −32,48 dulu terbaca mingguan). `--urai-ulang` = urai
+  dari teks tersimpan. PERINGATAN: jumlah mingguan ≠ YTD BI (2022 +21,6 vs +61,0; 2024 −9,0 vs +15,6) karena mingguan = Senin–Kamis saja (JUMAT tidak
+  tercakup) & YTD = setelmen + crossing/negosiasi → pakai sebagai SINYAL arus pasar reguler, bukan total resmi. BI juga menautkan data SRBI mingguan di
   menu Statistik–Indikator (BELUM diambil).
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
