@@ -1142,6 +1142,11 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   kering → CPO naik). Sinyal valid: kering Agu–Okt 2015/1997/2026/2006, basah 2022/2021/2020 (ENSO). BERTENTANGAN dgn #16 (ONI → sawit −2,5%, t −0,2) →
   ukuran langsung di kebun lebih informatif dari indeks samudra? (hipotesis, bukan bukti). Data uji TIDAK dibuka (tidak lolos latih). 2026 = kering
   ekstrem (El Nino kuat) → PANTAU MAJU tanpa uang: catat D tiap bulan & sawit − pasar 6 bln (uji maju murni). Potong-data identik.
+- **Riset #67 SELESAI: hujan di WILAYAH TAMBANG sendiri → saham tambang bulan berikutnya (penampang)** (`riset_67_hujan_tambang.py`, pra-reg
+  `docs/prareg_67_hujan_tambang.md` 70aeaa1, peta saham→titik ditetapkan di depan). ❌ TIDAK LOLOS, tanpa efek. 15 saham (batu bara 12, INCO, ANTM, TINS),
+  158 bln: U1 FM +0,09%/z t +0,08 (daya uji rendah: tiruan −2%/z → t −1,55, banyak saham berbagi titik Kukar) | U2 basah − kering +2,23% t +0,85 (searah
+  terbalik) | info bulan SAMA −0,07% t −0,09 (bahkan reaksi serentak tidak ada) | batu bara saja +0,91% t +0,71. Hujan lokal tidak menggerakkan saham tambang
+  (harga komoditas dunia dominan; ERA5 25 km & koordinat kasar). Potong-data identik.
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
