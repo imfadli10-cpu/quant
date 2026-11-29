@@ -432,6 +432,14 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   elpiji, beras, minyak goreng, cabai, THR, UMR, PPN, BLT), bencana 4 → `raw/harian/wiki_ekonomi` (30 hari) + `raw/histori/wiki_ekonomi/semua.parquet`
   (218 rb baris sejak 2015-07). Judul KANONIK (judul pengalihan statistiknya ~0: 'Pertalite' → 'Produk bahan bakar minyak Pertamina'). JEBAKAN BESAR:
   pembaca id.wikipedia ANJLOK ~90% 2020→2026 → hanya ukuran RELATIF; artikel ganti judul kehilangan histori (Covid-19). Cek hidup: Resesi 2020 15x lipat, PHK Apr 2020.
+- `kumpul_bi_aliran_asing.py --histori` (sekali, laptop): ARUS MODAL ASING MINGGUAN di pasar SAHAM/SBN/SRBI dari siaran pers BI "Perkembangan Indikator
+  Stabilitas Nilai Rupiah" (Jumat, MULAI Mar 2020 [COVID] s/d 27 Feb 2026; DIHENTIKAN BI mulai Mar 2026 → arahkan ke BEI/DJPPR) → `raw/histori/bi_aliran_asing/`
+  teks.parquet (teks ASLI) + angka.parquet (mingguan_* & ytd_* Rp T, beli +/jual −; cds5y_bps; rupiah_tutup/buka; yield_sbn10_tutup; dxy; yield_ust10;
+  inflasi_sph_mtm 2020). = SATU-SATUNYA arus asing pasar SAHAM gratis yang terambil (IDX & portal OJK memblokir). Filter resmi daftar siaran pers
+  (kata kunci + tanggal dd/mm/yyyy). DUA FORMAT: 2020 'net jual ... di pasar saham sebesar Rp0,07 triliun' vs 2024 'jual neto Rp1,45 triliun di pasar
+  saham'; arah SRBI kadang ikut frasa sebelumnya; 'Rp' kadang HILANG (7 Jun 2024); judul tanpa tanggal → tanggal dari 'Pada pagi hari Jumat, ...'.
+  Data transaksi Senin–Kamis, terbit Jumat. SELURUHNYA periode uji 2019+ → riset butuh pembagian sendiri. BI juga menautkan data SRBI mingguan di
+  menu Statistik–Indikator (BELUM diambil).
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
 Bulanan:
