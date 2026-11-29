@@ -592,7 +592,7 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   dinaikkan ke 150 & langkah Wikipedia dibatasi 45 mnt (22 Nov 2026). Cek run 23 Nov: job sukses & durasi wajar.
 - [ ] **REKSA DANA OJK = JALUR LAPTOP** (29 Nov, dari log `log/reksadana_ojk/2026-11-29_1046.txt`): server OJK TIDAK menjawab server GitHub (SEMUA
   permintaan ConnectTimeout; dari laptop normal) = blokir per alamat → JANGAN ditembus. Jadwal workflow DIMATIKAN (manual saja). Histori dijalankan
-  dari laptop 29 Nov 18:40 (ANGGARAN_MENIT=170). RUTIN: tiap bulan setelah tgl ~8 jalankan `python kumpul_reksadana_ojk.py` di laptop (WARP mati).
+  dari laptop 29 Nov 18:40 (ANGGARAN_MENIT=170) → 64 bulan (2013-01..2018-04) DI GUDANG (~2,6 mnt/bulan); sisa dilanjutkan 30 Nov 06:15 (ANGGARAN 300). RUTIN: tiap bulan setelah tgl ~8 jalankan `python kumpul_reksadana_ojk.py` di laptop (WARP mati).
 - [ ] (catatan lama) **reksadana_ojk.yml GAGAL 27 & 28 Nov** (45 mnt, exit 1, TIDAK satu bulan pun terunggah). Dari laptop 29 Nov: server OJK SESEKALI mengirim grid
   KOSONG ('0 items' → '710 baris vs 0 items'), lalu normal → kode kini mengulang tiap bulan s/d 3x + LOG run diunggah ke HF `log/reksadana_ojk/<tgl>.txt`
   (log Actions butuh login). Cek run berikutnya: log & `raw/reksadana_ojk/indeks.parquet`. Masih gagal → jalankan dari laptop. (Rencana lama:) run pertama → cek server OJK menerima GitHub (callback 'All'),
