@@ -1152,6 +1152,10 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   158 bln: U1 FM +0,09%/z t +0,08 (daya uji rendah: tiruan −2%/z → t −1,55, banyak saham berbagi titik Kukar) | U2 basah − kering +2,23% t +0,85 (searah
   terbalik) | info bulan SAMA −0,07% t −0,09 (bahkan reaksi serentak tidak ada) | batu bara saja +0,91% t +0,71. Hujan lokal tidak menggerakkan saham tambang
   (harga komoditas dunia dominan; ERA5 25 km & koordinat kasar). Potong-data identik.
+- **Riset #68 SELESAI: "FEARS Indonesia" (Da-Engelberg-Gao 2015) dari 24 artikel cemas ekonomi Wikipedia bahasa Indonesia → keranjang 30, 2 hari**
+  (`riset_68_fears_wiki.py`, pra-reg `docs/prareg_68_fears_wiki.md` + adendum 53cdb3e SEBELUM data asli: skala tes tiruan diperbaiki ke per-SB, daya uji
+  0,2%/sb → 76%). ❌ TIDAK LOLOS, tanpa efek: 835 hari 2015-07..2018-12: U1 T1→T3 +0,04%/unit (t NW +0,21; paruh −0,5/+0,8) | hari itu +0,12% t +0,83 (dugaan −,
+  tidak terlihat) | FEARS mentah +0,59. Pembaca Wikipedia ≠ penjual saham panik (atau efek < 0,1%/sb). Potong-data identik.
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
