@@ -422,6 +422,11 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   Variabel hujan_mm, suhu_rata, et0_mm → NERACA AIR (hujan − ET0). Mekanisme: kekeringan → produksi tandan sawit turun 6–24 bln kemudian; hujan lebat →
   tambang terbuka & pengapalan terhenti. Cek: Riau 7,7 mm/hari ≈ 2.800 mm/thn (wajar). Wikidata kepemilikan emiten (P127/P749) DICEK 29 Nov: hanya
   87/46 emiten → terlalu tipis untuk riset grup konglomerasi (tidak diambil).
+- `kumpul_kontainer.py` (harian, ~15 dtk): TARIF KONTAINER mingguan Drewry (terbit Kamis; robots mengizinkan, Crawl-delay 10 → jeda 12 dtk) → `raw/harian/kontainer/<tgl>`:
+  WCI (8 rute timur-barat) & Intra-Asia Container Index (IACI: Shanghai–JAKARTA $2.496, JAKARTA–Shanghai $113, Singapura, Tg Pelepas, HCMC, Manila...
+  per 40ft, 26 Nov 2026). Komposit dari meta-description (kalimat baku, ANDAL); rute diurai dari kalimat (nama rute dipasangkan dgn '$N' hanya kalau
+  jumlahnya cocok; nama JALUR DAGANG 'Asia-Europe'/'Intra-Asia' dibuang) + kalimat asli disimpan. HANYA KE DEPAN (arsip tidak ada di sitemap).
+  Kegunaan: biaya logistik, saham pelayaran IDX (SMDR, TMAS, HAIS, NELY), siklus dagang Asia (pra-Imlek).
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
 Bulanan:

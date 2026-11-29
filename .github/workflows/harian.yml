@@ -169,6 +169,11 @@ jobs:
         timeout-minutes: 10
         run: python kumpul_hujan_komoditas.py
 
+      - name: Tarif kontainer mingguan Drewry (WCI + Intra-Asia termasuk Shanghai-Jakarta; hanya ke depan)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python kumpul_kontainer.py
+
       - name: USDA PSD neraca komoditas dunia (sawit, kedelai, dll.; HANYA versi baru, langsung ke gudang)
         continue-on-error: true
         timeout-minutes: 15
