@@ -414,6 +414,13 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   <tgl>__<sha8>.parquet` (SETIAP versi) + `indeks.parquet`: perdagangan barang BULANAN Indonesia × 243 mitra sejak 1960, DUA SISI: pelapor IDN (`IDN...M`)
   & pelapor mitra = data CERMIN (`..IDN.M`, 236 pelapor). 617 rb baris. TELAT ~4 bln (27 Nov 2026: s/d 2026-07) → kalah segar dari BPS; nilainya histori &
   sisi mitra. SELISIH CERMIN besar: ekspor IDN→CHN Jul 2026 US$6,17 M vs impor CHN dari IDN US$8,65 M (CIF/FOB, transit, salah faktur → bahan riset).
+- `kumpul_hujan_komoditas.py` (harian, detik): CUACA di 29 titik WILAYAH PRODUKSI (bukan kota; koordinat kasar kabupaten dipilih SEBELUM data dilihat):
+  sawit 14 (Riau, Jambi, Sumsel, Sumut, Kalbar, Kalteng, Kaltim, Sabah, Sarawak, Johor), batu bara 6 (Kukar, Berau, Sangatta, Tabalong, Tanbu, Muara Enim),
+  nikel 5 (Morowali, Kolaka, Sorowako, Weda, Obi), timah 2 (Bangka, Belitung), tembaga 2 (Grasberg, Batu Hijau) → `raw/harian/hujan_komoditas/<tgl>`
+  (14 hari 'amatan' + 16 hari 'ramalan' = foto ramalan HANYA KE DEPAN) + `raw/histori/hujan_komoditas/semua.parquet` (`--histori`, ERA5 1990+, laptop).
+  Variabel hujan_mm, suhu_rata, et0_mm → NERACA AIR (hujan − ET0). Mekanisme: kekeringan → produksi tandan sawit turun 6–24 bln kemudian; hujan lebat →
+  tambang terbuka & pengapalan terhenti. Cek: Riau 7,7 mm/hari ≈ 2.800 mm/thn (wajar). Wikidata kepemilikan emiten (P127/P749) DICEK 29 Nov: hanya
+  87/46 emiten → terlalu tipis untuk riset grup konglomerasi (tidak diambil).
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
 Bulanan:

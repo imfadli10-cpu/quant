@@ -164,6 +164,11 @@ jobs:
         timeout-minutes: 10
         run: python kumpul_shfe.py
 
+      - name: Cuaca wilayah PRODUKSI komoditas (sawit/batu bara/nikel/timah/tembaga; amatan 14 hari + ramalan 16 hari)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python kumpul_hujan_komoditas.py
+
       - name: USDA PSD neraca komoditas dunia (sawit, kedelai, dll.; HANYA versi baru, langsung ke gudang)
         continue-on-error: true
         timeout-minutes: 15
