@@ -681,7 +681,7 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
     (4) validasi bertahun-tahun lewat data maju & paper trading. Pengumpulan data otomatis tetap jalan.
 - [x] ~~IMF dagang~~ SUKSES 28 Nov (1 versi, s/d 2026-07). (Rencana lama:) `kumpul_imf_dagang.py` → `raw/imf_dagang/indeks.parquet` + 1 versi di HF (API IMF menerima GitHub?).
 - [x] ~~USDA PSD~~ SUKSES 28 Nov (versi 2026-11-17, 2.095.339 baris). (Rencana lama:) `kumpul_usda_psd.py` → `raw/usda_psd/indeks.parquet` + 1 versi (~10 MB) di HF; hari berikutnya 'sudah tersimpan'.
-- [ ] **Histori hujan wilayah produksi**: pengguna menjalankan `histori_hujan.yml` (~2 jam) → cek `raw/histori/hujan_komoditas/semua.parquet` 29 titik,
+- [ ] **Histori hujan wilayah produksi**: run 29 Nov berjalan (21/29 titik 17:17 WIB; semua 14 titik sawit ADA → #66 sudah dijalankan). Cek semua.parquet 29 titik. → cek `raw/histori/hujan_komoditas/semua.parquet` 29 titik,
   kekeringan 1997 & 2015 terlihat di titik sawit → lalu jalankan riset #66 (pra-reg 6c5e3a4, skrip `riset_66_kekeringan_sawit.py` SIAP, belum dites).
 - [ ] **Histori SHFE**: run ke-2 (29 Nov, 4 paralel) SUKSES ~1 jam: kx 2002–2026 + stok_mingguan (JSON) 2014–2025 = 37 file. CELAH: stok mingguan 2026
   (format HTML baru ~akhir 2025+) → kode kini juga `stok_mingguan_html_<tahun>` (2025+) → pengguna JALANKAN `histori_shfe.yml` SEKALI LAGI (hanya 2025 html & 2026).
@@ -1129,6 +1129,13 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   (kor rata +0,16; 23% se-sektor vs acak 9% = struktur nyata tapi lemah). 158 bln, ~98 saham: U1 IC +0,028 t +1,82 (paruh 0,8/1,8) | U2 kontrol r0 & S1
   t +1,35 (r0 t +2,46, S1 t +4,47) | U3 bersih −0,32%/bln t −0,88 (biaya 1,03%). Bersama #59 (sektor, t +1,40): penyebaran info antar saham IDX
   TIDAK terbukti; momentum SENDIRI lebih kuat. Potong-data: IC identik (biaya beda tipis, sebab #46). Uji ulang dgn kepemilikan bersama/grup konglomerasi.
+- **Riset #66 SELESAI: NERACA AIR kebun sawit (14 titik ERA5, hujan − ET0, 12 bln) → sawit − pasar 6 bln** (`riset_66_kekeringan_sawit.py`, pra-reg
+  `docs/prareg_66_kekeringan_sawit.md` 6c5e3a4 + adendum f6fb400 SEBELUM data asli: min 2 saham, simulasi daya uji). ❌ TIDAK LOLOS (daya uji rendah:
+  efek ≳ 7%/6 bln per 1 sb baru terdeteksi 35%). 184 jendela 2002–2018 (30 tanpa tumpang tindih): −17,8% per +1 D (NW t −2,46; tanpa tumpang tindih
+  −22,4% t −1,88 → dipakai −1,88) = KERING → saham sawit UNGGUL (efek harga CPO > efek volume). Mekanisme searah: CPO IMF −16,4% per +1 D (t −2,63;
+  kering → CPO naik). Sinyal valid: kering Agu–Okt 2015/1997/2026/2006, basah 2022/2021/2020 (ENSO). BERTENTANGAN dgn #16 (ONI → sawit −2,5%, t −0,2) →
+  ukuran langsung di kebun lebih informatif dari indeks samudra? (hipotesis, bukan bukti). Data uji TIDAK dibuka (tidak lolos latih). 2026 = kering
+  ekstrem (El Nino kuat) → PANTAU MAJU tanpa uang: catat D tiap bulan & sawit − pasar 6 bln (uji maju murni). Potong-data identik.
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
