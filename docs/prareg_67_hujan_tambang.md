@@ -30,3 +30,7 @@ Ditulis 29 Nov 2026 SEBELUM hubungan hujan-return dilihat (yang sudah dilihat: r
 
 ## Uji kode
 `--tes-tiruan` (abnormal palsu = −2% × z + derau) terdeteksi; `--tes-kosong` ≈ 0; `--potong-data` → IDENTIK.
+
+## Hasil tes kode (SEBELUM data asli)
+1.992 saham-bulan, 15 saham (NCKL/MBMA belum IPO), 158 bulan FM 2005-09..2018-10, median 11 saham/bln. Tiruan −2% × z (derau 10%): U1 t −1,55 (DAYA UJI
+RENDAH: banyak saham berbagi titik Kukar → variasi z antar saham dalam sebulan kecil), U2 t −3,56; acak: U1 +1,59, U2 −0,13. Desain TIDAK diubah.
