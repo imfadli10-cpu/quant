@@ -446,6 +446,12 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   dari teks tersimpan. PERINGATAN: jumlah mingguan ≠ YTD BI (2022 +21,6 vs +61,0; 2024 −9,0 vs +15,6) karena mingguan = Senin–Kamis saja (JUMAT tidak
   tercakup) & YTD = setelmen + crossing/negosiasi → pakai sebagai SINYAL arus pasar reguler, bukan total resmi. BI juga menautkan data SRBI mingguan di
   menu Statistik–Indikator (BELUM diambil).
+- `kumpul_items_bi.py` (harian, detik kalau tak ada edisi baru): ITEMs BI = "Indikator Mingguan" (No.43 = 23 Nov 2026) → `raw/items_bi/arsip/items_no<NN>-<thn>.zip`
+  + `indeks.parquet` (SETIAP edisi; BI menimpa histori tiap edisi → point-in-time mulai 30 Nov 2026; 10 edisi No.34–43 diarsip). Isi zip = SELURUH HISTORI:
+  Tabel 1 uang primer, Tabel 2 posisi likuiditas bank umum, Tabel 3 BI-RTGS/kliring SKNBI/CEK & BG KOSONG (bulanan 2007+ = proksi aktivitas & stres
+  pembayaran), Tabel 4 posisi operasi moneter MINGGUAN per lembar tahun 2012+ (SBI, Term Deposit, SRBI, RR SBN; header 'Jan I..IV', satuan miliar Rp).
+  BELUM diurai (urai saat riset, header bertingkat pola SEKI). JEBAKAN: nama zip berspasi (%20); lembar 'Sheet1' Tabel 3 = QUERY SQL internal BI.
+  Data SRBI mingguan per NONRESIDEN tidak ditemukan sbg tabel (BI hanya PDF bulanan 'Ownership of SRBI' di /en/iru/economic-market-data/SRBI — calon berikut).
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
 Bulanan:

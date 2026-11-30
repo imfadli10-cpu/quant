@@ -179,6 +179,13 @@ jobs:
         timeout-minutes: 15
         run: python kumpul_wiki_ekonomi.py
 
+      - name: ITEMs BI mingguan (uang primer, likuiditas bank, RTGS/kliring/cek kosong, posisi operasi moneter; hanya edisi baru)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python kumpul_items_bi.py
+
       - name: USDA PSD neraca komoditas dunia (sawit, kedelai, dll.; HANYA versi baru, langsung ke gudang)
         continue-on-error: true
         timeout-minutes: 15
