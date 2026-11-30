@@ -1183,6 +1183,15 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   pra-reg `docs/prareg_69_arus_asing_mingguan.md` f49422c; pembagian SENDIRI latih 2020-03..2022-12, uji 2023+ DIKUNCI). ❌ TIDAK LOLOS. 126 mg, sb arus
   3,05 T/mg, autokorelasi +0,11: U1 −0,25%/z t NW −1,02 (paruh −1,2/−0,2) | info minggu SAMA +1,06%/z t +4,14 (DATA VALID: asing beli ↔ saham naik) |
   arus total −1,26. Seperti #54 (asing SBN): informasi arus asing SUDAH masuk harga minggu yang sama; tidak berlanjut. Potong-data identik.
+- **Riset #70 SELESAI: ILUSI HARGA NOMINAL (Birru-Wang 2016 JFE) — saham 'murah' per lembar** (`riset_70_harga_nominal.py`, pra-reg
+  `docs/prareg_70_harga_nominal.md` f20a98a). ✅ SINYAL LOLOS (U1, U2), ❌ strategi U3 tidak. Harga = harga TRANSAKSI ASLI (Close Yahoo dibalik split; tanpa itu
+  = info masa depan). 158 bln, ~98 saham: U1 IC(log harga, r) +0,082 t **+5,32** (paruh 3,8/3,9) | U2 FM setelah S1, S2, likuiditas +0,063 t **+3,94** |
+  U3 semesta tanpa 20% termurah bersih −0,01%/bln t −0,10 (yang terpotong hanya K1; K1 +0,68, K2 +0,79, K3 +1,60, K4 +1,53, K5 +1,64%/bln).
+  Potong-data IDENTIK (aksi_idx sengaja tidak dipotong, alasan di pra-reg). Lolos koreksi uji ganda kasar (~150 uji → |t| > 3,4).
+  KETERBATASAN: (1) ukuran/kapitalisasi TIDAK dikontrol (saham beredar padat baru 2018Q4) → bisa jadi efek ukuran; korelasi P–likuiditas +0,52;
+  (2) survivorship IDX: saham murah lebih sering delisting → bias membuat saham murah tampak LEBIH BAIK → temuan justru KONSERVATIF; (3) saringan semesta
+  harga ≥ Rp100 memakai Close disesuaikan (cacat lama #2). LANGKAH BERIKUT (pra-reg baru): (a) fitur model penampang / penyaring S2 (mis. S2 hanya saham
+  harga ≥ median) — dinilai di LATIH lalu paper; (b) data uji 2019+ BELUM dibuka (sinyal, bukan strategi; butuh aturan uji tertulis dulu + cek daya uji).
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
