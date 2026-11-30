@@ -62,7 +62,7 @@ Laptop hanya untuk menulis kode, tes kecil (`--tes`), dan analisis. Pekerjaan be
 
 ## 5. Jadwal otomatis (.github/workflows/)
 
-- `harian.yml`: **00:17 UTC (07:17 WIB)** + CADANGAN **04:47 UTC (11:47 WIB)** (27 Nov 2026: run 26 Nov terlambat 8 jam, run 27 Nov tidak muncul s/d 12:44 WIB). Job `cek` melewati run JADWAL kalau `raw/harian/harga/<tanggal UTC>.parquet` sudah ada di HF; `concurrency: harian` = run kedua MENUNGGU; manual selalu jalan penuh. Setiap hari (~76 menit per 22 Nov 2026; terlama: Wikipedia per saham ~35 mnt, saham AS ~12 mnt,
+- `harian.yml`: **00:17 UTC (07:17 WIB)** + CADANGAN **01:43, 03:13, 04:47 UTC** (30 Nov: run 00:17 telat 7–8 jam 26/28/29/30 Nov, hilang 27 Nov) (27 Nov 2026: run 26 Nov terlambat 8 jam, run 27 Nov tidak muncul s/d 12:44 WIB). Job `cek` melewati run JADWAL kalau `raw/harian/harga/<tanggal UTC>.parquet` sudah ada di HF; `concurrency: harian` = run kedua MENUNGGU; manual selalu jalan penuh. Setiap hari (~76 menit per 22 Nov 2026; terlama: Wikipedia per saham ~35 mnt, saham AS ~12 mnt,
   opsi ~7 mnt; batas job 150 mnt, langkah Wikipedia per saham 45 mnt). Job yang terpotong batas waktu = upload di akhir TIDAK jalan = data hari itu hilang. Semua collector harian (masing-masing
   `continue-on-error: true` supaya tidak saling menghentikan) → `upload_ke_cloud.py` → `buat_katalog.py` →
   `validasi_harian.py` (gagal = GitHub mengirim email alarm ke pengguna).

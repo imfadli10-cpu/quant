@@ -3,7 +3,9 @@ name: Kumpulkan data harian
 on:
   schedule:
     - cron: "17 0 * * *"    # setiap hari jam 07:17 WIB (00:17 UTC)
-    - cron: "47 4 * * *"    # CADANGAN 11:47 WIB: jadwal GitHub pernah terlambat 8 jam / hilang (26-27 Nov 2026); dilewati kalau data hari ini sudah ada
+    - cron: "43 1 * * *"    # CADANGAN 08:43 WIB  } jadwal GitHub 'diusahakan', bukan dijamin: 26-30 Nov 2026 run 00:17 telat 7-8 JAM / hilang.
+    - cron: "13 3 * * *"    # CADANGAN 10:13 WIB  } Beberapa 'tiket antrean' -> yang dijalankan GitHub lebih dulu menang; sisanya dilewati
+    - cron: "47 4 * * *"    # CADANGAN 11:47 WIB  } job `cek` dalam detik (data hari ini sudah ada). Menit sengaja bukan :00 (jam paling ramai).
   workflow_dispatch:         # tombol untuk menjalankan manual (selalu jalan penuh)
 
 concurrency:                 # run cadangan MENUNGGU run utama yang masih jalan (tidak bersamaan, tidak dibatalkan)
