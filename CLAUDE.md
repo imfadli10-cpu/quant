@@ -1197,6 +1197,10 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   (2) survivorship IDX: saham murah lebih sering delisting → bias membuat saham murah tampak LEBIH BAIK → temuan justru KONSERVATIF; (3) saringan semesta
   harga ≥ Rp100 memakai Close disesuaikan (cacat lama #2). LANGKAH BERIKUT (pra-reg baru): (a) fitur model penampang / penyaring S2 (mis. S2 hanya saham
   harga ≥ median) — dinilai di LATIH lalu paper; (b) data uji 2019+ BELUM dibuka (sinyal, bukan strategi; butuh aturan uji tertulis dulu + cek daya uji).
+- **Riset #71 SELESAI: S2 dengan SARINGAN HARGA NOMINAL (buang 40% termurah; tindak lanjut #70)** (`riset_71_s2_saring_harga.py`, pra-reg
+  `docs/prareg_71_s2_saring_harga.md` 1f70958). ❌ TIDAK dipakai (aturan t(D) > +2). 158 bln, 20 saham, overlap 76%: S2 asli +0,50%/bln t +1,25 (= angka #12c/#13
+  terkoreksi ✓) | S2H +0,51% t +1,43 (putar 40% vs 49%, biaya 0,45% vs 0,63%/bln) | D = S2H − S2 +0,01%/bln t +0,06. Efek harga nominal #70 TIDAK menambah
+  apa pun di atas S2 (S2 jarang memilih saham termurah / informasinya tumpang tindih); hemat biaya ≈ hilang alpha. Potong-data identik.
 - **Daftar ide berikutnya** (urutan rekomendasi):
     (#7, #8, #9 SUDAH) → #10 volatilitas tersirat opsi (tunggu data beberapa bulan) → riset 'kejutan' rilis makro dengan
     perkiraan pasar Kalshi (tunggu data menumpuk) → proteksi 'momentum crash' S2 (butuh pra-registrasi, lihat private)
