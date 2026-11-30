@@ -452,6 +452,11 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   pembayaran), Tabel 4 posisi operasi moneter MINGGUAN per lembar tahun 2012+ (SBI, Term Deposit, SRBI, RR SBN; header 'Jan I..IV', satuan miliar Rp).
   BELUM diurai (urai saat riset, header bertingkat pola SEKI). JEBAKAN: nama zip berspasi (%20); lembar 'Sheet1' Tabel 3 = QUERY SQL internal BI.
   Data SRBI mingguan per NONRESIDEN tidak ditemukan sbg tabel (BI hanya PDF bulanan 'Ownership of SRBI' di /en/iru/economic-market-data/SRBI — calon berikut).
+- `kumpul_bi_iru.py` (harian, detik kalau tidak ada versi baru): BI Investor Relations → `raw/bi_iru/SRBI/` = KEPEMILIKAN SRBI per jenis investor bulanan
+  (Bank, Non Bank, +Resident, +NON RESIDENT, Others = SRBI dlm repo; Rp T + JISDOR) sejak Sep 2023 = PENGGANTI arus asing SRBI mingguan (dihentikan Mar 2026);
+  `raw/bi_iru/SVBI-SUVBI/` = outstanding sekuritas valas BI (ribu USD) sejak Nov 2023. Tiap file = histori penuh; arsip setiap versi + terbaru.parquet + indeks.
+  Cek Okt 2026: total 962,67 = bank 581,25 + non-bank 345,42 + lainnya 36,00; non-bank = residen 45,28 + ASING 300,14 ✓. JEBAKAN: urutan daftar halaman
+  TIDAK teratur → edisi terbaru dari BULAN di alamat ('March2024' tanpa '-'); file 2026 tertulis 'As of Jan 30, 2025' (salah tulis sumber).
 - Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
 
 Bulanan:
