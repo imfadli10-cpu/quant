@@ -457,7 +457,14 @@ Collector harian (file per hari di `raw/harian/<nama>/<tanggal UTC>.parquet`, is
   `raw/bi_iru/SVBI-SUVBI/` = outstanding sekuritas valas BI (ribu USD) sejak Nov 2023. Tiap file = histori penuh; arsip setiap versi + terbaru.parquet + indeks.
   Cek Okt 2026: total 962,67 = bank 581,25 + non-bank 345,42 + lainnya 36,00; non-bank = residen 45,28 + ASING 300,14 ✓. JEBAKAN: urutan daftar halaman
   TIDAK teratur → edisi terbaru dari BULAN di alamat ('March2024' tanpa '-'); file 2026 tertulis 'As of Jan 30, 2025' (salah tulis sumber).
-- Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF.
+- Batu bara HARIAN: tidak ada sumber gratis yang hidup (`MTF=F` Yahoo berhenti Des 2025; Newcastle tidak ada). Tetap bulanan IMF. ICE (1 Des 2026): harga Newcastle (produk 1137) hanya lewat API internal yang tidak dipublikasikan -> menebak alamatnya DITOLAK
+  pengaman Claude Code sbg akses tidak sah -> JANGAN dicoba lagi. LBMA emas/perak (prices.lbma.org.uk) = 401 (berlisensi) -> tidak dipakai.
+- `kumpul_kurs_pajak.py` (harian, detik; mulai 1 Des 2026): KURS PAJAK Kemenkeu (KMK mingguan, berlaku Rabu–Selasa, 25 mata uang; dasar PPN/PPh/BEA
+  MASUK impor) dari halaman publik fiskal.kemenkeu.go.id/informasi-publik/kurs-pajak (robots 'Disallow:' kosong) lewat FILTER TANGGAL resmi `?date=`
+  → `raw/kurs_pajak/semua.parquet` (berlaku_mulai/sampai, kode, mata_uang, nilai, perubahan; baris lama dipertahankan) + `raw/harian/kurs_pajak`.
+  `--histori` (laptop 1 Des 2026, 48 mnt): 1.207 periode 2001-02-07..2026-11-25, 31.463 baris (23–33 mata uang). Cek: USD vs rata-rata ECB 7 hari sebelum
+  berlaku: rasio median 1,0000 (min 0,979, maks 1,025), kor perubahan 0,90. Lompatan > 8% = nyata (Agu 2001 −19,6% rupiah menguat pasca-Megawati; 2008; Mar 2020). JPY = per 100 yen. Periode bisa > 1 pekan (Lebaran 2 pekan; 2001-02-07..07-08 di sumber).
+  Layanan 'API Nilai Kurs' resmi ada (butuh permohonan) → tidak dipakai. Nilainya = rata-rata kurs BI sepekan sebelumnya (BUKAN sumber independen).
 
 Bulanan:
 - `kumpul_insider_sec.py` (workflow `insider_sec.yml`): transaksi ORANG DALAM perusahaan AS (SEC Form 3/4/5 "Insider

@@ -251,6 +251,13 @@ jobs:
         continue-on-error: true
         run: python kumpul_jisdor.py
 
+      - name: Kurs Pajak Kemenkeu (KMK mingguan, 25 mata uang)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python kumpul_kurs_pajak.py
+
       - name: Hasil lelang surat utang pemerintah AS (fiscaldata)
         continue-on-error: true
         run: python kumpul_lelang_as.py

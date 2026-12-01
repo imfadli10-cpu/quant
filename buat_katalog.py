@@ -101,6 +101,8 @@ INFO = {
     "raw/histori/udara":          ("Histori kualitas udara per jam 12 kota sejak September 2022 (semua.parquet)", "Open-Meteo Air Quality (CAMS)", "Sekali (awal)"),
     "raw/harian/pangan":          ("Harga pangan harian (beras, ayam, sapi, telur, bawang merah/putih, cabai merah/rawit, minyak goreng, gula + rinciannya): nasional 4 jenis harga + 34 provinsi pasar tradisional, 35 hari terakhir", "PIHPS Bank Indonesia", "Harian"),
     "raw/harian/jisdor":          ("Kurs JISDOR (USD/IDR referensi resmi Bank Indonesia, ditetapkan ~10:00 WIB saat jam bursa), 60 hari terakhir", "Bank Indonesia", "Harian"),
+    "raw/kurs_pajak":             ("KURS PAJAK Kemenkeu (KMK mingguan Rabu-Selasa, 25 mata uang; dipakai PPN/PPh/bea masuk impor) sejak 2001; JPY per 100 yen", "Kemenkeu (BKF)", "Mingguan (dicek harian)"),
+    "raw/harian/kurs_pajak":      ("Kurs Pajak periode berlaku sekarang + 4 sebelumnya (lacak kapan KMK baru terlihat)", "Kemenkeu (BKF)", "Harian"),
     "raw/histori/jisdor":         ("Histori kurs JISDOR harian sejak 20 Mei 2013 (3.271 hari)", "Bank Indonesia", "Sekali (awal)"),
     "raw/histori/pangan":         ("Histori harga pangan harian sejak Juli 2017, 1 file per tahun", "PIHPS Bank Indonesia", "Sekali (awal)"),
     "raw/harian/putcall":         ("CBOE daily market statistics: rasio put/call + volume & open interest call/put per produk (total, indeks, ETP, ekuitas, VIX, SPX, MXEF...), 10 hari terakhir; format panjang (tanggal, produk, ukuran, call, put, total, rasio)", "CBOE (cdn.cboe.com JSON publik)", "Harian"),
