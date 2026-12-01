@@ -627,11 +627,13 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   Langkah PortWatch kini dibatasi 15 mnt (1 Des). Collector baru kontainer, wiki_ekonomi, hujan_komoditas SUKSES dari server 30 Nov. Cek harian 1–2 Des hijau.
 - [ ] **Pantau beberapa hari**: `kumpul_opsi.py` dari server (21 Nov semua 49 kode gagal; 22 Nov PULIH: 34.649 kontrak, 426 dtk) &
   Kontan RSS (403 dari server, sudah diketahui). Centang setelah ~5 hari opsi berturut-turut normal.
-- [ ] **1 Des 2026 PAPER TRADING**: jadwal 05:41 WIB (30 Nov 22:41 UTC) TERTAHAN antrean GitHub → pengguna diminta Run workflow manual ~10 WIB.
+- [x] ~~1 Des 2026 PAPER TRADING~~ → TERCATAT SAH (run manual 10:22–10:26 WIB, kode 06f1e98): sinyal 2026-11-30 s2 47 saham, s2v 47, ml 47, s2p 234
+  (= SEMUA semesta: aturan bearish #40 aktif), semua dicatat_sebelum_beli=True; beli = tutup 1 Des 2026. PORTOFOLIO RESMI PERTAMA DIMULAI.
+  (Catatan:) jadwal 05:41 WIB (30 Nov 22:41 UTC) TERTAHAN antrean GitHub → pengguna diminta Run workflow manual ~10 WIB.
   ATURAN 'dicatat_sebelum_beli' DIPERJELAS (1 Des, SEBELUM hasil apa pun terlihat): sah = dicatat sebelum PENUTUPAN (08:50 UTC) hari beli; dulu = 'data
   belum memuat hari beli' → keliru di jam bursa (Yahoo memuat baris harga BERJALAN). Aturan pemilihan S2 & catatan lama TIDAK berubah. Cek: s2/s2v/ml/s2p
   pilihan tanggal_sinyal 2026-11-30 tercatat dgn dicatat_sebelum_beli=True. Jadwal cadangan paper_trading SUDAH ditambahkan (1 Des).
-- [ ] (lama) **Senin 30 Nov / Selasa 1 Des 2026**: paper trading — pilihan akhir Nov tercatat SEBELUM beli (`dicatat_sebelum_beli`=True) untuk
+- [x] ~~(lama) Senin 30 Nov / Selasa 1 Des 2026~~ (selesai, lihat atas): paper trading — pilihan akhir Nov tercatat SEBELUM beli (`dicatat_sebelum_beli`=True) untuk
   s2, s2v, ml, s2p; beli tutup 1 Des. Cek log `paper_trading.yml` 30 Nov 22:41 UTC.
 - [ ] **Awal Des 2026 – akhir Jan 2027**: latih model `ml` 2027 (lihat bagian 5: unduh ulang histori penuh `ambil_semua_idx.py` dulu,
   lalu `python private/paper_ml.py --latih 2027`, `python simpan_private.py`) SEBELUM sinyal akhir Jan 2027.
