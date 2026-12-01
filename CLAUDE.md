@@ -71,7 +71,7 @@ Laptop hanya untuk menulis kode, tes kecil (`--tes`), dan analisis. Pekerjaan be
 - `fundamental_idx.yml`: setiap Sabtu 02:47 UTC: foto fundamental IDX (lihat bagian 6).
 - `insider_sec.yml`: tanggal 3 setiap bulan 03:29 UTC + manual: transaksi orang dalam SEC (lihat bagian 6).
 - `berita.yml`: tiap 4 jam (00:11, 04:11, ... UTC), paket minimal: `kumpul_berita.py` → `raw/harian/berita` (bagian 6).
-- `paper_trading.yml`: Senin–Jumat 22:41 UTC (05:41 WIB, SEBELUM bursa buka) + manual: `paper_trading.py` →
+- `paper_trading.yml`: Senin–Jumat 22:41 UTC (05:41 WIB, SEBELUM bursa buka) + CADANGAN 06:31/07:31/08:21 WIB (1 Des 2026; semua sebelum buka; concurrency) + manual: `paper_trading.py` →
   `raw/paper_trading/` (s2_pilihan, s2_semesta, s2_kinerja). Pilihan akhir bulan dicatat SEKALI per bulan, sebelum hari beli
   (`dicatat_sebelum_beli`=True = sah). Catatan lama TIDAK PERNAH diubah; kalau gagal membaca catatan lama → berhenti.
   Rumus terbukti IDENTIK dengan riset #12 (`--cek-riset`, 3 bulan). JANGAN ubah aturan S2; versi baru = portofolio baru.
@@ -630,7 +630,7 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
 - [ ] **1 Des 2026 PAPER TRADING**: jadwal 05:41 WIB (30 Nov 22:41 UTC) TERTAHAN antrean GitHub → pengguna diminta Run workflow manual ~10 WIB.
   ATURAN 'dicatat_sebelum_beli' DIPERJELAS (1 Des, SEBELUM hasil apa pun terlihat): sah = dicatat sebelum PENUTUPAN (08:50 UTC) hari beli; dulu = 'data
   belum memuat hari beli' → keliru di jam bursa (Yahoo memuat baris harga BERJALAN). Aturan pemilihan S2 & catatan lama TIDAK berubah. Cek: s2/s2v/ml/s2p
-  pilihan tanggal_sinyal 2026-11-30 tercatat dgn dicatat_sebelum_beli=True. PERTIMBANGKAN jadwal cadangan paper_trading (pola harian).
+  pilihan tanggal_sinyal 2026-11-30 tercatat dgn dicatat_sebelum_beli=True. Jadwal cadangan paper_trading SUDAH ditambahkan (1 Des).
 - [ ] (lama) **Senin 30 Nov / Selasa 1 Des 2026**: paper trading — pilihan akhir Nov tercatat SEBELUM beli (`dicatat_sebelum_beli`=True) untuk
   s2, s2v, ml, s2p; beli tutup 1 Des. Cek log `paper_trading.yml` 30 Nov 22:41 UTC.
 - [ ] **Awal Des 2026 – akhir Jan 2027**: latih model `ml` 2027 (lihat bagian 5: unduh ulang histori penuh `ambil_semua_idx.py` dulu,

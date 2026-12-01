@@ -4,7 +4,14 @@ on:
   schedule:
     - cron: "41 22 * * 0-4"   # Senin-Jumat 05:41 WIB (Minggu-Kamis 22:41 UTC): SEBELUM bursa buka 09:00 WIB,
                               # supaya pilihan akhir bulan tercatat sebelum hari beli & tidak ada harga sementara hari ini
+    - cron: "31 23 * * 0-4"   # CADANGAN 06:31 WIB } 1 Des 2026: jadwal 05:41 tertahan antrean GitHub berjam-jam. Semua cadangan
+    - cron: "31 0 * * 1-5"    # CADANGAN 07:31 WIB } SEBELUM bursa buka. Aman dijalankan berkali-kali: pilihan dicatat SEKALI per
+    - cron: "21 1 * * 1-5"    # CADANGAN 08:21 WIB } bulan, kinerja dihitung ulang penuh & ditimpa tiap run.
   workflow_dispatch:
+
+concurrency:                  # run kedua MENUNGGU yang pertama (tidak bersamaan mengunggah catatan)
+  group: paper-trading
+  cancel-in-progress: false
 
 jobs:
   paper:
