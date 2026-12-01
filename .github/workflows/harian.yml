@@ -211,6 +211,7 @@ jobs:
 
       - name: Aktivitas pelabuhan & jalur kapal dunia (IMF PortWatch)
         continue-on-error: true
+        timeout-minutes: 15    # 30 Nov 2026 server IMF lambat: langkah ini 58 MENIT (biasa ~2) & hampir menjatuhkan job 150 mnt; data 30 hari tumpang tindih
         run: python kumpul_pelabuhan.py
 
       - name: IPO saham Indonesia (e-IPO; daftar + detail IPO yang masih berjalan)

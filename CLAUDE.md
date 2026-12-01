@@ -601,6 +601,7 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   harian punya file; validasi hijau (langkah validasi TANPA continue-on-error). Server BI & CBOE menerima GitHub.
   TEMUAN: job harian ~76 menit (bukan 35) dgn batas lama 90 → MEPET; langkah Wikipedia per saham ~35 mnt (429 Wikimedia) → batas job
   dinaikkan ke 150 & langkah Wikipedia dibatasi 45 mnt (22 Nov 2026). Cek run 23 Nov: job sukses & durasi wajar.
+- [x] ~~Histori reksa dana OJK~~ → LENGKAP 30 Nov (laptop, 3 run): 166 bulan 2013-01..2026-10 di gudang. RUTIN BULANAN dari laptop tetap berlaku (di bawah).
 - [ ] **REKSA DANA OJK = JALUR LAPTOP** (29 Nov, dari log `log/reksadana_ojk/2026-11-29_1046.txt`): server OJK TIDAK menjawab server GitHub (SEMUA
   permintaan ConnectTimeout; dari laptop normal) = blokir per alamat → JANGAN ditembus. Jadwal workflow DIMATIKAN (manual saja). Histori dijalankan
   dari laptop 29 Nov 18:40 (ANGGARAN_MENIT=170) → 64 bulan (2013-01..2018-04) DI GUDANG (~2,6 mnt/bulan); sisa dilanjutkan 30 Nov 06:15 (ANGGARAN 300). RUTIN: tiap bulan setelah tgl ~8 jalankan `python kumpul_reksadana_ojk.py` di laptop (WARP mati).
@@ -622,6 +623,8 @@ Alat bantu: `upload_satu.py <jalur...>` (upload file/folder tertentu), `cari_bps
   JUGA langkah BARU operasi moneter BI: file `raw/harian/operasi_moneter/2026-11-27.parquet` ada (~30 operasi) = server BI menerima postback dari GitHub.
 - [x] ~~jadwal cadangan harian~~ → BEKERJA 28 Nov: 1 run penuh (07:58 UTC, 88 mnt; jadwal 00:17 terlambat ~7,7 jam!) + 1 run `cek` saja 9 dtk. (Rencana lama:): hanya SATU run penuh per hari (run lain = job `cek` saja, ~1 mnt, 'sudah ada: true').
   27 Nov: run harian jadwal tidak muncul s/d 12:44 WIB → langkah baru (kepemilikan SBN, operasi moneter, IndONIA, MPOB) BELUM teruji dari server → cek di run 27/28 Nov.
+- [ ] **Harian 30 Nov GAGAL validasi** (146 mnt, nyaris batas 150): langkah PortWatch 58 MENIT (server IMF lambat) → pelabuhan & jalur_kapal 30 Nov tidak ada.
+  Langkah PortWatch kini dibatasi 15 mnt (1 Des). Collector baru kontainer, wiki_ekonomi, hujan_komoditas SUKSES dari server 30 Nov. Cek harian 1–2 Des hijau.
 - [ ] **Pantau beberapa hari**: `kumpul_opsi.py` dari server (21 Nov semua 49 kode gagal; 22 Nov PULIH: 34.649 kontrak, 426 dtk) &
   Kontan RSS (403 dari server, sudah diketahui). Centang setelah ~5 hari opsi berturut-turut normal.
 - [ ] **Senin 30 Nov / Selasa 1 Des 2026**: paper trading — pilihan akhir Nov tercatat SEBELUM beli (`dicatat_sebelum_beli`=True) untuk
