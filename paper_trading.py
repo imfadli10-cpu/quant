@@ -206,7 +206,15 @@ def main(pemilih=None, awalan="s2"):
         print(f"❌ Semesta {tgl_sinyal.date()} terlalu kecil")
         sys.exit(1)
     hari_setelah = hari[hari > tgl_sinyal]
-    sudah_beli = len(hari_setelah) > 0 and hari_setelah[0].to_period("M") > tgl_sinyal.to_period("M")
+    # 'Sudah beli' = SUDAH LEWAT penutupan bursa (15:50 WIB = 08:50 UTC) pada HARI BELI (hari bursa pertama sesudah sinyal).
+    # Dulu: 'data sudah memuat hari beli' -> salah saat dijalankan DI JAM BURSA hari beli (Yahoo menyertakan baris harga BERJALAN
+    # hari itu) padahal pembelian dicatat di harga PENUTUPAN (1 Des 2026: jadwal 05:41 WIB tertahan antrean GitHub). Aturan
+    # pemilihan S2 TIDAK berubah; catatan lama tidak diubah. Data memuat > 1 hari sesudah sinyal = pasti terlambat.
+    if len(hari_setelah) > 0 and hari_setelah[0].to_period("M") > tgl_sinyal.to_period("M"):
+        tutup_beli = hari_setelah[0] + pd.Timedelta(hours=8, minutes=50)          # UTC tanpa zona, sama dgn `sekarang`
+        sudah_beli = len(hari_setelah) > 1 or sekarang >= tutup_beli
+    else:
+        sudah_beli = False
     print(f"📅 Sinyal akhir bulan {tgl_sinyal.date()}: semesta {len(semesta)} saham, pilihan {len(atas)} saham; "
           f"harga beli {'SUDAH' if sudah_beli else 'BELUM'} ada di data")
     if tes:
