@@ -44,3 +44,17 @@ Saat HMM menilai IHSG berada di keadaan TURBULEN (varians tinggi), S2 (dekat pun
   tersaring vs keadaan benar (DAYA UJI).
 - `--tes-kosong`: sama tapi D = derau saja → t ≈ 0.
 - `--potong-data` (file dipotong 2018-12-31) → p(t) & U1 IDENTIK.
+
+## Hasil tes kode & DAYA UJI (data palsu, SEBELUM hasil data asli dibuka)
+| Tes | ketepatan keadaan tersaring | b (per p = 1) | t U1 |
+|---|---|---|---|
+| kosong (D = derau 3,5%) | 91% | +0,93% | +1,25 |
+| tiruan efek −3%/bln turbulen | 91% | −1,04% | −1,38 |
+| tiruan efek −8%/bln turbulen | 91% | −4,32% | −4,78 |
+
+- Mesin HMM BENAR (keadaan tersembunyi dikenali 91%; arah terdeteksi). Tapi kemiringan teramati ≈ 1/3–1/2 efek sebenarnya karena keadaan HARI t
+  hanya sebagian bertahan sepanjang bulan t+1 (bertahan 0,97/hari turbulen → rata-rata ~1 bulan).
+- DAYA UJI: t ≈ −0,9 per 1% efek → ambang t < −3 butuh efek ≳ 5%/bln saat turbulen. Perkiraan #40 (~3%) TIDAK akan lolos walau nyata.
+- Uji penentu TIDAK diubah; hasil negatif dibaca "daya uji rendah", BUKAN "HMM tidak berguna". (Tes dgn efek 8% ditambahkan SETELAH tes 3%,
+  hanya utk mengukur daya uji; skrip `EFEK=` di variabel lingkungan.)
+- Catatan: `--potong-data` sudah dijalankan bersamaan tes ini; hasilnya BELUM dibaca saat bagian ini ditulis.
