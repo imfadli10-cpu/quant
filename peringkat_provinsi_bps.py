@@ -1,10 +1,10 @@
 """
-PERINGKAT PROVINSI untuk SEMUA variabel BPS (domain nasional) yang punya data per provinsi, rata-rata 6 tahun terakhir (2020-2025).
+PERINGKAT PROVINSI untuk SEMUA variabel BPS (domain nasional) yang punya data per provinsi, rata-rata 2020 s/d tahun berjalan (bawaan 2026; --sampai 2025).
 Sumber: data/olah/panel_bps.parquet (hasil panel_bps.py dari API BPS: 1.767 variabel, label wilayah berulang sudah diperbaiki dgn kode).
 Aturan:
   - seri = (var_id, kategori, frekuensi); hanya baris yang wilayahnya PROVINSI (38 nama resmi + ejaan lama: Kep./Kepulauan, DI/DIY, NAD).
   - nilai tahunan per provinsi = rata-rata semua pengamatan dalam tahun itu (bulanan/triwulanan/semester -> rata-rata tahun).
-  - rata-rata 6 tahun = rata-rata nilai tahunan 2020-2025; provinsi dihitung kalau punya >= 3 tahun; seri dihitung kalau >= 25 provinsi.
+  - rata-rata = rata-rata nilai tahunan 2020-2026 (2026 = bulan/triwulan yang SUDAH terbit saja); provinsi dihitung kalau punya >= 3 tahun; seri dihitung kalau >= 25 provinsi.
   - TERTINGGI belum tentu BAIK (mis. pengangguran, kemiskinan, harga) -> lembar memuat juga TERENDAH.
 Hasil: Downloads/Peringkat_Provinsi_Semua_Bidang_BPS_<tgl>.xlsx
 Cara pakai: python peringkat_provinsi_bps.py
@@ -15,7 +15,9 @@ from pathlib import Path
 
 import pandas as pd
 
-TAHUN = range(2020, 2026)
+import sys
+SAMPAI = int(sys.argv[sys.argv.index("--sampai") + 1]) if "--sampai" in sys.argv else 2026
+TAHUN = range(2020, SAMPAI + 1)
 MIN_TAHUN, MIN_PROV = 3, 25
 PROV = ["ACEH", "SUMATERA UTARA", "SUMATERA BARAT", "RIAU", "JAMBI", "SUMATERA SELATAN", "BENGKULU", "LAMPUNG", "KEP. BANGKA BELITUNG",
         "KEP. RIAU", "DKI JAKARTA", "JAWA BARAT", "JAWA TENGAH", "DI YOGYAKARTA", "JAWA TIMUR", "BANTEN", "BALI", "NUSA TENGGARA BARAT",
@@ -69,7 +71,7 @@ d = d[d["prov"].isin(PROV)]
 d["tahun"] = d["bulan"].dt.year
 d["kat"] = d["kategori"].str.replace(r"\s*\[k[^\]]*\]", "", regex=True).str.strip()
 kunci = ["var_id", "kategori", "frek"]
-print(f"   baris provinsi 2020-2025: {len(d):,}; variabel {d['var_id'].nunique()}")
+print(f"   baris provinsi {TAHUN.start}-{TAHUN.stop - 1}: {len(d):,}; variabel {d['var_id'].nunique()}")
 
 tahunan = d.groupby(kunci + ["prov", "tahun"], observed=True)["nilai"].mean().reset_index()
 rata = tahunan.groupby(kunci + ["prov"], observed=True).agg(rata=("nilai", "mean"), n_tahun=("tahun", "nunique"),
@@ -115,11 +117,12 @@ ket = pd.DataFrame({"keterangan": [
     f"Rata-rata tahun {TAHUN.start}-{TAHUN.stop - 1}: nilai tahunan per provinsi (rata-rata pengamatan dlm tahun itu) lalu dirata-rata antar tahun.",
     f"Provinsi dihitung kalau punya >= {MIN_TAHUN} tahun data; variabel dihitung kalau >= {MIN_PROV} provinsi.",
     "TERTINGGI belum tentu BAIK: pengangguran, kemiskinan, harga, kematian -> lihat juga kolom TERENDAH.",
+    "TAHUN 2026 BELUM LENGKAP: data bulanan/triwulanan s/d yang sudah terbit (umumnya s/d Sep-Okt 2026); data tahunan 2026 sebagian besar belum ada (kolom tahun = rentang yang benar-benar ada).",
     "4 provinsi Papua pemekaran 2022 hanya punya data beberapa tahun -> sering kalah syarat 3 tahun / angka 'Papua' sebelum 2022 masih gabungan.",
     "Bidang = pengelompokan OTOMATIS dari kata di judul (bisa meleset; kolom judul yg menentukan).",
     "Lembar: ringkasan_per_judul (1 baris per tabel BPS), semua_rincian (setiap rincian/kategori), juara_per_provinsi (hitungan).",
     f"Dibuat: {datetime.now():%Y-%m-%d %H:%M} WIB"]})
-out = Path.home() / "Downloads" / f"Peringkat_Provinsi_Semua_Bidang_BPS_{datetime.now():%Y-%m-%d}.xlsx"
+out = Path.home() / "Downloads" / f"Peringkat_Provinsi_Semua_Bidang_BPS_2020-{SAMPAI}_{datetime.now():%Y-%m-%d}.xlsx"
 with pd.ExcelWriter(out, engine="openpyxl") as w:
     juara.to_excel(w, sheet_name="juara_per_provinsi", index=False)
     utama.to_excel(w, sheet_name="ringkasan_per_judul", index=False)
