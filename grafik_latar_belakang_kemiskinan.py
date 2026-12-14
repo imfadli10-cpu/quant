@@ -2,8 +2,8 @@
 4 GRAFIK LATAR BELAKANG (indikator ke-2): KEMISKINAN, Susenas MARET, API resmi BPS.
   1. Bar  : rata-rata JUMLAH penduduk miskin 2020-2026 per provinsi -> Jawa Timur tertinggi
   2. Line : jumlah penduduk miskin Jawa Timur per tahun (+ Jabar & Jateng pembanding), 2020-2026
-  3. Line : PERSENTASE penduduk miskin Kab. Sampang 2017-2026 vs target RPJMN (tidak pernah tercapai)
-  4. Bar  : Sampang vs 5 kab/kota persentase kemiskinan tertinggi lain di Jawa Timur (2026)
+  3. Line : PERSENTASE penduduk miskin Kab. Sampang 2020-2026 vs target RPJMN (tidak pernah tercapai)
+  4. Bar  : per tahun 2020-2026, 5 kab/kota persentase kemiskinan tertinggi di Jawa Timur (Sampang merah, selalu tertinggi)
 Data: var 185 (jumlah, ribu jiwa) & 192 (persen) domain 0000; var 497 domain 3500 (persen kab/kota Jatim). Diunduh 11 Des 2026.
 Target RPJMN: 2020-2024 = 6,5-7,0% pd 2024 (Perpres 18/2020); 2025-2029 = 4,5-5,0% pd 2029 (Perpres 12/2025) -> CEK ULANG di dokumen resmi.
 Hasil: Downloads/Grafik_Latar_Belakang_Kemiskinan/ (4 PNG 300 dpi + 4 Excel siap grafik)
@@ -34,7 +34,7 @@ pp = pd.read_parquet("data/bps_miskin_prov_persen.parquet")
 pp = pp[(pp["turvar"] == "Jumlah") & (pp["periode"] == MARET)].pivot_table(index="wilayah", columns="tahun", values="nilai")
 lk = pd.read_parquet("data/bps_miskin_kab_jatim.parquet").pivot_table(index="wilayah", columns="tahun", values="nilai")
 lk = lk[~lk.index.str.upper().str.contains("JAWA TIMUR")]
-th1, th3 = list(range(2020, 2027)), list(range(2017, 2027))
+th1, th3 = list(range(2020, 2027)), list(range(2020, 2027))
 
 
 def simpan(fig, f):
@@ -109,29 +109,10 @@ ax.set_xticks(th3)
 ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{koma(x, 0)}%"))
 ax.grid(axis="y", color="#eeeeee")
 ax.set_ylabel("Penduduk miskin (%)")
-ax.set_title(f"Persentase Penduduk Miskin Kabupaten {KAB} dibandingkan Target RPJMN, 2017–2026", loc="left", fontsize=11, color=TEKS, pad=12)
+ax.set_title(f"Persentase Penduduk Miskin Kabupaten {KAB} dibandingkan Target RPJMN, 2020–2026", loc="left", fontsize=11, color=TEKS, pad=12)
 fig.text(0.01, -0.02, SUMBER + "\nTarget: RPJMN 2020–2024 (Perpres 18/2020) & RPJMN 2025–2029 (Perpres 12/2025), target nasional sebagai acuan.",
          fontsize=7.5, color=TEKS2, ha="left", va="top")
 simpan(fig, "grafik3_line_miskin_KabSampang_vs_target_RPJMN.png")
-
-# ---------- Grafik 4 ----------
-g4 = lk[2026].sort_values(ascending=False).head(6)
-fig, ax = plt.subplots(figsize=(7.5, 4.3))
-ax.bar([kab(w).replace(" ", "\n", 1) for w in g4.index], g4.values, color=[SOROT if w == KAB else ABU for w in g4.index],
-       width=0.62, edgecolor="white", linewidth=1)
-for i, (w, v) in enumerate(g4.items()):
-    ax.text(i, v + 0.3, koma(v) + "%", ha="center", fontsize=9, color=TEKS, fontweight="bold" if w == KAB else "normal")
-ax.axhline(pp.loc[PROV, 2026], color=ABU_TUA, ls="--", lw=1.2)
-ax.set_xlim(-0.6, 6.5)
-ax.text(6.45, pp.loc[PROV, 2026] + 0.3, f"{nm(PROV)}\n{koma(pp.loc[PROV, 2026])}%", ha="right", va="bottom", fontsize=8.5, color=TEKS2)
-ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{koma(x, 0)}%"))
-ax.set_ylim(0, g4.max() * 1.15)
-ax.yaxis.set_major_locator(MultipleLocator(5))
-ax.set_ylabel("Penduduk miskin Maret 2026 (%)")
-ax.set_title(f"Enam Kabupaten dengan Persentase Kemiskinan Tertinggi di {nm(PROV)}, 2026", loc="left", fontsize=11, color=TEKS, pad=12)
-fig.text(0.01, -0.02, SUMBER, fontsize=7.5, color=TEKS2, ha="left", va="top")
-simpan(fig, "grafik4_bar_miskin_6_kabkota_tertinggi.png")
-
 
 # ---------- 4 Excel siap grafik ----------
 def tulis(nama, utama, catatan, rincian=None, judul_rincian="rincian"):
@@ -171,38 +152,31 @@ tulis("2_line_jumlah_miskin_JawaTimur.xlsx", d2, [
     "Naik saat COVID (2020-2021), lalu TURUN 2021-2026 kecuali 2023 naik tipis (+7,5 ribu) -> tulis 'cenderung turun sejak 2021', bukan 'turun terus'.",
     "Kolom 'Jawa Timur (%)' = persentase (jangan digambar di sumbu yang sama dgn ribu jiwa; buat grafik terpisah kalau perlu)."])
 d3 = pd.DataFrame({"Tahun": th3, "Kab. Sampang (%)": s3.round(2).values, "Jawa Timur (%)": sp.round(2).values,
-                   "Target RPJMN batas bawah (%)": [None, None, None] + [T_LAMA[0]] * 5 + [T_BARU[0]] * 2,
-                   "Target RPJMN batas atas (%)": [None, None, None] + [T_LAMA[1]] * 5 + [T_BARU[1]] * 2})
+                   "Target RPJMN batas bawah (%)": [T_LAMA[0]] * 5 + [T_BARU[0]] * 2,
+                   "Target RPJMN batas atas (%)": [T_LAMA[1]] * 5 + [T_BARU[1]] * 2})
 r3 = lk.round(2).reset_index().rename(columns={"wilayah": "Kab/Kota"})
 r3["Kab/Kota"] = r3["Kab/Kota"].map(kab)
 tulis("3_line_miskin_KabSampang_vs_target_RPJMN.xlsx", d3, [
-    "Grafik 3 (LINE): persentase penduduk miskin Kab. Sampang 2017-2026 vs target RPJMN (tidak pernah tercapai; ~3x lipat target).",
+    "Grafik 3 (LINE): persentase penduduk miskin Kab. Sampang 2020-2026 vs target RPJMN (tidak pernah tercapai; ~3x lipat target).",
     "Target RPJMN 2020-2024 = 6,5-7,0% pd 2024 (Perpres 18/2020; sumber lain menyebut 6-7%); RPJMN 2025-2029 = 4,5-5,0% pd 2029 (Perpres 12/2025). CEK ULANG di dokumen resmi.",
-    "Target = target NASIONAL sbg acuan. 2017-2019 kosong (sebelum RPJMN 2020-2024).",
-    "Sampang = persentase kemiskinan TERTINGGI di Jawa Timur di SETIAP tahun 2017-2026. Lembar semua_kabkota_Jatim = 38 kab/kota."],
+    "Target = target NASIONAL sbg acuan.",
+    "Sampang = persentase kemiskinan TERTINGGI di Jawa Timur di SETIAP tahun 2020-2026. Lembar semua_kabkota_Jatim = 38 kab/kota."],
     r3, "semua_kabkota_Jatim")
-d4 = pd.DataFrame({"Kabupaten/Kota": [kab(w) for w in g4.index], "Penduduk miskin Maret 2026 (%)": g4.round(2).values,
-                   "Jawa Timur 2026 (%)": round(pp.loc[PROV, 2026], 2)})
-tulis("4_bar_miskin_6_kabkota_tertinggi_Jatim.xlsx", d4, [
-    "Grafik 4 (BAR): 6 kabupaten dengan persentase kemiskinan tertinggi di Jawa Timur, Maret 2026. Kab. Sampang tertinggi.",
-    "Kolom 'Jawa Timur 2026 (%)' = garis pembanding provinsi (combo chart: ubah seri ini jadi Line)."],
-    lk[[2026]].sort_values(2026, ascending=False).round(2).reset_index().rename(columns={"wilayah": "Kab/Kota", 2026: "Persen 2026"}), "semua_kabkota_2026")
 print(f"💾 {OUT}")
 print(d2.to_string(index=False))
-print(d4.to_string(index=False))
 
 
-# ---------- Grafik 4b: gaya PER TAHUN (5 kab/kota tertinggi tiap tahun, Sampang merah & paling kanan) ----------
+# ---------- Grafik 4: gaya PER TAHUN (5 kab/kota tertinggi tiap tahun, Sampang merah & paling kanan) ----------
 MERAH, BIRU = "#d62728", "#4a7ebb"
-th4 = list(range(2022, 2027))
-fig, ax = plt.subplots(figsize=(11, 4.8))
+th4 = list(range(2020, 2027))
+fig, ax = plt.subplots(figsize=(14, 5))
 x, ticks, labels, tengah, baris4 = 0, [], [], [], []
 for t in th4:
     top5 = lk[t].sort_values(ascending=False).head(5).sort_values()          # urut naik -> tertinggi paling kanan
     awal = x
     for w, v in top5.items():
         ax.bar(x, v, color=MERAH if w == KAB else BIRU, width=0.55)
-        ax.text(x, v + 0.3, koma(v), ha="center", fontsize=8.5 if w == KAB else 7.5, color=TEKS,
+        ax.text(x, v + 0.3, koma(v), ha="center", fontsize=8.5 if w == KAB else 6.8, color=TEKS,
                 fontweight="bold" if w == KAB else "normal")
         ticks.append(x); labels.append(w.upper()); baris4.append({"Tahun": t, "Kabupaten/Kota": kab(w), "Persentase penduduk miskin (%)": round(v, 2)})
         x += 1
@@ -218,15 +192,15 @@ ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{koma(v, 0)}%"))
 ax.set_ylim(0, lk[th4].max().max() * 1.15)
 ax.set_xlim(-0.8, x - 1.2)
 ax.set_ylabel("Penduduk miskin (%)")
-ax.set_title(f"Lima Kabupaten/Kota dengan Persentase Penduduk Miskin Tertinggi di {nm(PROV)}, 2022–2026", loc="left", fontsize=11, color=TEKS, pad=12)
+ax.set_title(f"Lima Kabupaten/Kota dengan Persentase Penduduk Miskin Tertinggi di {nm(PROV)}, 2020–2026", loc="left", fontsize=11, color=TEKS, pad=12)
 fig.subplots_adjust(bottom=0.36)
 fig.text(0.01, 0.01, SUMBER + " Merah = Kabupaten Sampang.", fontsize=7.5, color=TEKS2, ha="left", va="bottom")
-simpan(fig, "grafik4b_bar_per_tahun_5_kabkota_tertinggi.png")
+simpan(fig, "grafik4_bar_per_tahun_5_kabkota_tertinggi.png")
 d4b = pd.DataFrame(baris4)
 lebar4b = pd.DataFrame({t: lk[t].sort_values(ascending=False).head(5).round(2).reset_index().apply(lambda r: f"{kab(r['wilayah'])}: {koma(r[t])}", axis=1).values for t in th4})
 lebar4b.index = [f"Peringkat {i}" for i in range(1, 6)]
-tulis("4b_bar_per_tahun_5_kabkota_tertinggi_Jatim.xlsx", d4b, [
-    "Grafik 4b (BAR per tahun, gaya contoh): 5 kab/kota persentase kemiskinan tertinggi di Jawa Timur tiap tahun 2022-2026, urut naik dlm tiap tahun; Kab. Sampang (merah) SELALU tertinggi.",
+tulis("4_bar_per_tahun_5_kabkota_tertinggi_Jatim.xlsx", d4b, [
+    "Grafik 4 (BAR per tahun, gaya contoh): 5 kab/kota persentase kemiskinan tertinggi di Jawa Timur tiap tahun 2020-2026, urut naik dlm tiap tahun; Kab. Sampang (merah) SELALU tertinggi.",
     "Cara di Excel: blok kolom Tahun s/d Persentase -> Insert -> Clustered Column. Excel otomatis mengelompokkan label 2 tingkat (Tahun lalu Kab/Kota). Warnai batang Sampang merah: klik batang 2x (pilih satu batang) -> Fill -> merah.",
     "Lembar peringkat_per_tahun = daftar 5 teratas tiap tahun (dari tertinggi)."],
     lebar4b.reset_index().rename(columns={"index": "Peringkat"}), "peringkat_per_tahun")
