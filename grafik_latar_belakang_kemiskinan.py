@@ -190,3 +190,44 @@ tulis("4_bar_miskin_6_kabkota_tertinggi_Jatim.xlsx", d4, [
 print(f"💾 {OUT}")
 print(d2.to_string(index=False))
 print(d4.to_string(index=False))
+
+
+# ---------- Grafik 4b: gaya PER TAHUN (5 kab/kota tertinggi tiap tahun, Sampang merah & paling kanan) ----------
+MERAH, BIRU = "#d62728", "#4a7ebb"
+th4 = list(range(2022, 2027))
+fig, ax = plt.subplots(figsize=(11, 4.8))
+x, ticks, labels, tengah, baris4 = 0, [], [], [], []
+for t in th4:
+    top5 = lk[t].sort_values(ascending=False).head(5).sort_values()          # urut naik -> tertinggi paling kanan
+    awal = x
+    for w, v in top5.items():
+        ax.bar(x, v, color=MERAH if w == KAB else BIRU, width=0.55)
+        if w == KAB:
+            ax.text(x, v + 0.3, koma(v), ha="center", fontsize=9, color=TEKS, fontweight="bold")
+        ticks.append(x); labels.append(w.upper()); baris4.append({"Tahun": t, "Kabupaten/Kota": kab(w), "Persentase penduduk miskin (%)": round(v, 2)})
+        x += 1
+    tengah.append(((awal + x - 1) / 2, t))
+    ax.axvline(x - 0.5 + 0.5, color="#dddddd", lw=1) if t != th4[-1] else None
+    x += 1
+ax.set_xticks(ticks)
+ax.set_xticklabels(labels, rotation=90, fontsize=8)
+for c, t in tengah:
+    ax.text(c, -0.42, str(t), transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=10, color=TEKS)
+ax.yaxis.set_major_locator(MultipleLocator(5))
+ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{koma(v, 0)}%"))
+ax.set_ylim(0, lk[th4].max().max() * 1.15)
+ax.set_xlim(-0.8, x - 1.2)
+ax.set_ylabel("Penduduk miskin (%)")
+ax.set_title(f"Lima Kabupaten/Kota dengan Persentase Penduduk Miskin Tertinggi di {nm(PROV)}, 2022–2026", loc="left", fontsize=11, color=TEKS, pad=12)
+fig.subplots_adjust(bottom=0.36)
+fig.text(0.01, 0.01, SUMBER + " Merah = Kabupaten Sampang.", fontsize=7.5, color=TEKS2, ha="left", va="bottom")
+simpan(fig, "grafik4b_bar_per_tahun_5_kabkota_tertinggi.png")
+d4b = pd.DataFrame(baris4)
+lebar4b = pd.DataFrame({t: lk[t].sort_values(ascending=False).head(5).round(2).reset_index().apply(lambda r: f"{kab(r['wilayah'])}: {koma(r[t])}", axis=1).values for t in th4})
+lebar4b.index = [f"Peringkat {i}" for i in range(1, 6)]
+tulis("4b_bar_per_tahun_5_kabkota_tertinggi_Jatim.xlsx", d4b, [
+    "Grafik 4b (BAR per tahun, gaya contoh): 5 kab/kota persentase kemiskinan tertinggi di Jawa Timur tiap tahun 2022-2026, urut naik dlm tiap tahun; Kab. Sampang (merah) SELALU tertinggi.",
+    "Cara di Excel: blok kolom Tahun s/d Persentase -> Insert -> Clustered Column. Excel otomatis mengelompokkan label 2 tingkat (Tahun lalu Kab/Kota). Warnai batang Sampang merah: klik batang 2x (pilih satu batang) -> Fill -> merah.",
+    "Lembar peringkat_per_tahun = daftar 5 teratas tiap tahun (dari tertinggi)."],
+    lebar4b.reset_index().rename(columns={"index": "Peringkat"}), "peringkat_per_tahun")
+print("✅ grafik 4b per tahun")
