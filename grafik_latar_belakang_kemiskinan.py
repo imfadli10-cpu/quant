@@ -202,8 +202,8 @@ for t in th4:
     awal = x
     for w, v in top5.items():
         ax.bar(x, v, color=MERAH if w == KAB else BIRU, width=0.55)
-        if w == KAB:
-            ax.text(x, v + 0.3, koma(v), ha="center", fontsize=9, color=TEKS, fontweight="bold")
+        ax.text(x, v + 0.3, koma(v), ha="center", fontsize=8.5 if w == KAB else 7.5, color=TEKS,
+                fontweight="bold" if w == KAB else "normal")
         ticks.append(x); labels.append(w.upper()); baris4.append({"Tahun": t, "Kabupaten/Kota": kab(w), "Persentase penduduk miskin (%)": round(v, 2)})
         x += 1
     tengah.append(((awal + x - 1) / 2, t))
