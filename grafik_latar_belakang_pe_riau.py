@@ -1,6 +1,6 @@
 """
 3 GRAFIK LATAR BELAKANG (topik EKONOMI): PERTUMBUHAN EKONOMI Riau -> Kabupaten Bengkalis. Sumber: BPS.
-  1. Line : laju pertumbuhan ekonomi Riau vs Indonesia 2018-2025 (Riau di bawah nasional kecuali 2020)       [var 291]
+  1. Line : laju pertumbuhan ekonomi Riau vs Indonesia 2021-2025 (Riau SELALU di bawah nasional)       [var 291]
   2. Line : pertumbuhan ekonomi Kab. Bengkalis 2021-2025 vs target RPJMN (tidak pernah tercapai)       [var 2194, dihitung]
   3. Bar  : per tahun 2021-2025, 5 kab/kota pertumbuhan TERENDAH di Riau (Bengkalis merah = SELALU terendah)
 Pertumbuhan kab/kota = perubahan PDRB ADHK 2010 (var 2194 'PDRB', menurut pengeluaran) dari tahun sebelumnya.
@@ -59,9 +59,9 @@ prov = prov[prov["var"] == 291].assign(tahun=lambda x: x["tahun"].astype(int)).p
 g = pd.read_parquet("data/bps_var_2194.parquet")
 g = g[(g["turvar"] == "PDRB") & g["kode"].str.startswith("14") & ~g["kode"].str.endswith("00")]
 lk = (g.pivot_table(index="wilayah", columns="tahun", values="nilai").pct_change(axis=1) * 100)
-TH1, TH = list(range(2018, 2026)), list(range(2021, 2026))
+TH1 = TH = list(range(2021, 2026))     # SEMUA grafik rentang SAMA
 riau, indo = prov.loc["RIAU", TH1], prov.loc["INDONESIA", TH1]
-assert (riau < indo).drop(2020).all() and riau[2020] > indo[2020], "pola Riau vs nasional berubah"
+assert (riau < indo).all(), "Riau tidak selalu di bawah nasional"
 assert all(lk[t].idxmin() == KAB for t in TH), "Bengkalis tidak selalu terendah"
 
 # ---------- Grafik 1 ----------
@@ -78,13 +78,13 @@ for x, y, yi in zip(TH1, riau, indo):
 ax.text(TH1[-1] + 0.2, riau.iloc[-1] - 0.3, "Riau", color=SOROT, va="center", fontsize=9, fontweight="bold")
 ax.text(TH1[-1] + 0.2, indo.iloc[-1] + 0.3, "Indonesia", color=ABU_TUA, va="center", fontsize=9)
 ax.set_xlim(TH1[0] - 0.5, TH1[-1] + 1.2)
-ax.set_ylim(-3.5, 7.5)
+ax.set_ylim(0, 7)
 ax.set_xticks(TH1)
 ax.yaxis.set_major_locator(MultipleLocator(2))
 ax.yaxis.set_major_formatter(pct)
 ax.grid(axis="y", color="#eeeeee")
 ax.set_ylabel("Laju pertumbuhan ekonomi (%)")
-ax.set_title("Laju Pertumbuhan Ekonomi Riau dan Indonesia, 2018–2025", loc="left", fontsize=11.5, color=TEKS, pad=12)
+ax.set_title("Laju Pertumbuhan Ekonomi Riau dan Indonesia, 2021–2025", loc="left", fontsize=11.5, color=TEKS, pad=12)
 fig.text(0.01, -0.02, SUMBER, fontsize=7.5, color=TEKS2, ha="left", va="top")
 simpan(fig, "grafik1_line_pertumbuhan_Riau_vs_Indonesia.png")
 
@@ -145,7 +145,7 @@ simpan(fig, "grafik3_bar_per_tahun_5_kabkota_pertumbuhan_terendah_Riau.png")
 
 # ---------- Excel ----------
 tulis("1_line_pertumbuhan_Riau_vs_Indonesia.xlsx", pd.DataFrame({"Tahun": TH1, "Riau (%)": riau.values, "Indonesia (%)": indo.values}), [
-    "Grafik 1 (LINE): laju pertumbuhan ekonomi (PDRB ADHK 2010) Riau vs Indonesia 2018-2025: Riau di bawah nasional di SEMUA tahun KECUALI 2020 (COVID: Riau -1,13% vs nasional -2,07%, kontraksi Riau lebih ringan).",
+    "Grafik 1 (LINE): laju pertumbuhan ekonomi (PDRB ADHK 2010) Riau vs Indonesia 2021-2025: Riau SELALU di bawah nasional.",
     "Catatan: Riau BUKAN provinsi dgn pertumbuhan terendah (peringkat 10 terendah rata-rata 2021-2025); pesan grafik = 'selalu di bawah nasional'."])
 tulis("2_line_pertumbuhan_Bengkalis_vs_target_RPJMN.xlsx", pd.DataFrame({
     "Tahun": TH, "Kab. Bengkalis (%)": s.round(2).values, "Target batas bawah (%)": [T_LAMA[0]] * 4 + [T_BARU],
@@ -156,7 +156,6 @@ tulis("2_line_pertumbuhan_Bengkalis_vs_target_RPJMN.xlsx", pd.DataFrame({
     "Penyebab yg bisa dibahas: Bengkalis bergantung pada migas (produksi minyak Blok Rokan menurun)."])
 tulis("3_bar_per_tahun_5_kabkota_pertumbuhan_terendah_Riau.xlsx", pd.DataFrame(baris), [
     "Grafik 3 (BAR per tahun): 5 kab/kota dgn pertumbuhan ekonomi TERENDAH di Riau 2021-2025, urut turun; Kab. Bengkalis (merah) SELALU terendah.",
-    "2020 TIDAK dimasukkan: tahun COVID, terendah = Kota Pekanbaru (-4,41%), Bengkalis kedua (-3,30%).",
     "Cara di Excel: blok tabel -> Insert -> Clustered Column; warnai batang Bengkalis merah."],
-    lk[list(range(2020, 2026))].round(2).sort_values(2025).reset_index().rename(columns={"wilayah": "Kab/Kota"}), "semua_kabkota_Riau")
+    lk[TH].round(2).sort_values(2025).reset_index().rename(columns={"wilayah": "Kab/Kota"}), "semua_kabkota_Riau")
 print(f"💾 {OUT}")

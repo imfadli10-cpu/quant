@@ -1,9 +1,9 @@
 """
 3 GRAFIK LATAR BELAKANG (topik EKONOMI / ketenagakerjaan): TPT Kepulauan Riau -> Kota Batam. Sumber: BPS (Sakernas Agustus).
-  1. Bar  : rata-rata TPT 2020-2026 per provinsi (Kepri disorot; peringkat 3 nasional)
+  1. Bar  : rata-rata TPT 2020-2025 per provinsi (Kepri disorot; peringkat 3 nasional)
   2. Line : TPT Kota Batam 2020-2025 vs target RPJMN (tidak pernah tercapai)
   3. Bar  : per tahun 2020-2025, 5 kab/kota TPT tertinggi di Kepri (Batam merah = SELALU tertinggi)
-(grafik tren provinsi dihilangkan atas izin pengguna: TPT Kepri menurun 2020-2026)
+(grafik tren provinsi dihilangkan atas izin pengguna: TPT Kepri menurun 2020-2025)
 Data: data/bps_tpt_prov.parquet (var 543), data/bps_tpt_kab.parquet (var 2824). Target RPJMN 2020-2024 3,6-4,3%; 2025-2029 4,0-5,0% (cek dokumen resmi).
 Hasil: Downloads/GRAFIK TPT KEPRI - BATAM 2020-2025/
 """
@@ -58,7 +58,7 @@ p = pd.read_parquet("data/bps_tpt_prov.parquet").query("periode == 'Agustus'").p
 k = pd.read_parquet("data/bps_tpt_kab.parquet")
 k = k[(k["turvar"] == "Jumlah") & k["kode"].str.startswith("21") & ~k["wilayah"].str.contains("<b>|RIAU", regex=True)]
 lk = k.pivot_table(index="wilayah", columns="tahun", values="nilai")
-TH1, TH = list(range(2020, 2027)), list(range(2020, 2026))
+TH1 = TH = list(range(2020, 2026))     # SEMUA grafik rentang SAMA
 assert all(lk[t].idxmax() == KAB for t in TH), "Batam TIDAK selalu tertinggi"
 
 # ---------- Grafik 1 ----------
@@ -77,10 +77,10 @@ for i, (w, v) in enumerate(zip(g1.index, g1["rata"])):
     ax.text(v + 0.06, i, koma(v) + "%", va="center", fontsize=7.5, color=TEKS if w == PROV else TEKS2, fontweight="bold" if w == PROV else "normal")
 ax.xaxis.set_major_formatter(pct)
 ax.set_ylim(-0.8, len(g1) + 0.4)
-ax.set_xlabel("Rata-rata TPT Agustus 2020–2026")
+ax.set_xlabel("Rata-rata TPT Agustus 2020–2025")
 ax.tick_params(axis="y", labelsize=8)
-ax.set_title("Rata-rata Tingkat Pengangguran Terbuka per Provinsi, 2020–2026", loc="left", fontsize=11.5, color=TEKS, pad=12)
-fig.text(0.01, 0.01, SUMBER + "\n*Provinsi hasil pemekaran 2022: rata-rata 2024–2026.", fontsize=7.5, color=TEKS2, ha="left", va="bottom")
+ax.set_title("Rata-rata Tingkat Pengangguran Terbuka per Provinsi, 2020–2025", loc="left", fontsize=11.5, color=TEKS, pad=12)
+fig.text(0.01, 0.01, SUMBER + "\n*Provinsi hasil pemekaran 2022: rata-rata 2024–2025.", fontsize=7.5, color=TEKS2, ha="left", va="bottom")
 simpan(fig, "grafik1_bar_TPT_provinsi.png")
 
 # ---------- Grafik 2: Batam vs target ----------
@@ -142,11 +142,11 @@ fig.text(0.01, 0.01, SUMBER + " Merah = Kota Batam.", fontsize=7.5, color=TEKS2,
 simpan(fig, "grafik3_bar_per_tahun_5_kabkota_TPT_Kepri.png")
 
 # ---------- Excel ----------
-d1 = pd.DataFrame({"Provinsi": lab, "Rata-rata TPT 2020-2026 (%)": g1["rata"].round(2).values, "Indonesia (%)": round(nas, 2)}).iloc[::-1]
+d1 = pd.DataFrame({"Provinsi": lab, "Rata-rata TPT 2020-2025 (%)": g1["rata"].round(2).values, "Indonesia (%)": round(nas, 2)}).iloc[::-1]
 tulis("1_bar_TPT_provinsi.xlsx", d1, [
-    "Grafik 1 (BAR): rata-rata TPT Agustus 2020-2026 per provinsi. Kepulauan Riau PERINGKAT 3 (7,78%) setelah Jawa Barat (8,03%) & Banten (7,89%).",
+    "Grafik 1 (BAR): rata-rata TPT Agustus 2020-2025 per provinsi. Kepulauan Riau PERINGKAT 3 (8,02%) setelah Jawa Barat (8,26%) & Banten (8,10%).",
     "Tulis di naskah: 'Kepulauan Riau termasuk tiga provinsi dengan TPT tertinggi di Indonesia' (BUKAN 'tertinggi').",
-    "*Provinsi pemekaran 2022: rata-rata 2024-2026."], p[TH1].round(2).reset_index(), "per_tahun_semua_provinsi")
+    "*Provinsi pemekaran 2022: rata-rata 2024-2025."], p[TH1].round(2).reset_index(), "per_tahun_semua_provinsi")
 tulis("2_line_TPT_KotaBatam_vs_target_RPJMN.xlsx", pd.DataFrame({
     "Tahun": TH, "Kota Batam (%)": s.round(2).values, "Kepulauan Riau (%)": sp.round(2).values,
     "Target RPJMN batas bawah (%)": [T_LAMA[0]] * 5 + [T_BARU[0]], "Target RPJMN batas atas (%)": [T_LAMA[1]] * 5 + [T_BARU[1]]}), [
