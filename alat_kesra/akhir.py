@@ -1,7 +1,7 @@
 import sys,re; from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent)); from gabung import *
 from openpyxl.styles import Font,PatternFill,Alignment
-OUT=Path.home()/'Downloads'/'DATA X2-X9 KABKOTA 2024 (BPS SUSENAS)'; OUT.mkdir(exist_ok=True)
+OUT=Path.home()/'Downloads'/'DATA KESEHATAN DAN PERUMAHAN KABKOTA 2024 (BPS)'; OUT.mkdir(exist_ok=True)
 PN={'11':'Aceh','12':'Sumatera Utara','13':'Sumatera Barat','14':'Riau','15':'Jambi','16':'Sumatera Selatan','17':'Bengkulu','18':'Lampung','19':'Kepulauan Bangka Belitung','21':'Kepulauan Riau','31':'DKI Jakarta','32':'Jawa Barat','33':'Jawa Tengah','34':'DI Yogyakarta','35':'Jawa Timur','36':'Banten','51':'Bali','52':'Nusa Tenggara Barat','53':'Nusa Tenggara Timur','61':'Kalimantan Barat','62':'Kalimantan Tengah','63':'Kalimantan Selatan','64':'Kalimantan Timur','65':'Kalimantan Utara','71':'Sulawesi Utara','72':'Sulawesi Tengah','73':'Sulawesi Selatan','74':'Sulawesi Tenggara','75':'Gorontalo','76':'Sulawesi Barat','81':'Maluku','82':'Maluku Utara','91':'Papua Barat','92':'Papua Barat Daya','94':'Papua','95':'Papua Selatan','96':'Papua Tengah','97':'Papua Pegunungan'}
 KAYU={'35':3,'74':1,'96':3}                      # indeks kolom kayu bakar (bawaan 2), dicek dari judul kolom tiap format
 AIR,SAN=dari_api(2830),dari_api(2748); R=[]; hal={}
@@ -54,7 +54,14 @@ cat=pd.DataFrame({'Catatan':['Semua angka dari BPS, Susenas Maret 2024. 514 kabu
  'X7 kosong untuk 7 daerah: angka "Tidak Punya" ditulis NA oleh BPS. X7 mencakup semua jaminan kesehatan (BPJS, Jamkesda, asuransi swasta, perusahaan).',
  'X9: BPS menulis NA bila sampling error relatif > 50% (angkanya sangat kecil). Kolom X9 = angka resmi saja; kolom X9_isi = NA diganti perkiraan (KUNING). Sebut ini di laporan kalau memakai X9_isi.',
  'Kolom "Hal. PDF" di lembar sumber_publikasi = urutan halaman file PDF, bukan nomor halaman cetak.']})
-w=pd.ExcelWriter(OUT/'data_X2-X9_kabkota_2024.xlsx',engine='openpyxl')
+NAMA={'X9_isi':'Kayu_Bakar_Isi','X2':'Kawin_Usia_16','X3':'Air_Minum_Layak','X4':'Sanitasi_Layak','X5':'Keluhan_Kesehatan','X6':'Angka_Kesakitan','X7':'Jaminan_Kesehatan','X8':'Merokok','X9':'Kayu_Bakar'}
+def ganti(t):
+    if isinstance(t,str):
+        for a,b in NAMA.items(): t=re.sub(rf'\b{a}\b',b,t)
+    return t
+kuning=d.X9.isna().values
+d,var,pb,cat=[t.rename(columns=ganti).apply(lambda q:q.map(ganti) if q.dtype.kind not in 'fi' else q) for t in (d,var,pb,cat)]
+w=pd.ExcelWriter(OUT/'data_kabkota_2024.xlsx',engine='openpyxl')
 with w:
     for n,t in (('data',d),('variabel',var),('sumber_publikasi',pb),('catatan',cat)): t.to_excel(w,sheet_name=n,index=False)
     for ws in w.book.worksheets:
@@ -63,8 +70,8 @@ with w:
         for q in ws.columns:
             ws.column_dimensions[q[0].column_letter].width=min(90,max(len(str(z.value or '')) for z in q)+2)
             for z in q[1:]: z.alignment=Alignment(wrap_text=True,vertical='top')
-    ws=w.book['data']; j=list(d.columns).index('X9_isi')+1
+    ws=w.book['data']; j=list(d.columns).index('Kayu_Bakar_Isi')+1
     for i in range(len(d)):
-        if pd.isna(d.X9.iloc[i]): ws.cell(i+2,j).fill=PatternFill('solid',fgColor='FFF200')
-d.drop(columns='Catatan X9').to_csv(OUT/'data_X2-X9_kabkota_2024.csv',index=False)
+        if kuning[i]: ws.cell(i+2,j).fill=PatternFill('solid',fgColor='FFF200')
+d.drop(columns='Catatan Kayu_Bakar').to_csv(OUT/'data_kabkota_2024.csv',index=False)
 print(pb[['Provinsi','Link']].iloc[[0,18,36]].values.tolist()); print(var.iloc[:,[0,3]].to_string())
