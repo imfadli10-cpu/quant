@@ -1,12 +1,13 @@
 """
-3 GRAFIK LATAR BELAKANG (topik EKONOMI, tingkat PROVINSI): NTP NELAYAN Nusa Tenggara Timur, 2020-2025 (SEMUA grafik rentang sama).
-Indikator BAIK (makin tinggi makin sejahtera) -> masalah = TERENDAH & turun. NTP < 100 = indeks harga dibayar > diterima (merugi).
-  1. Bar  : rata-rata NTP Nelayan 2020-2025 per provinsi -> NTT TERENDAH
-  2. Line : NTP Nelayan NTT per tahun vs target RPJMN 2020-2024 (NTP 105) & garis impas 100
-  3. Bar  : per tahun 2020-2025, 5 provinsi NTP Nelayan TERENDAH (NTT merah = SELALU terendah)
-Data: BPS var 1741 'NTP (Nilai Tukar Petani) menurut Provinsi (2018=100)', subsektor 'Nelayan' (bulanan -> rata-rata 12 bulan),
-lewat data/olah/panel_bps.parquet (API resmi BPS). Target: RPJMN 2020-2024 NTP 2024 = 105 (evaluasi Bappenas); NTN baseline 103.
-Hasil: Downloads/GRAFIK NTP NELAYAN NTT 2020-2025/
+3 GRAFIK LATAR BELAKANG (topik EKONOMI, tingkat PROVINSI): NILAI TUKAR NELAYAN (NTN) Nusa Tenggara Timur (SEMUA grafik rentang sama).
+NTN = NTP subsektor nelayan BPS (dipakai KKP sbg indikator kinerja). Indikator BAIK -> masalah = TERENDAH. < 100 = merugi.
+  1. Bar  : rata-rata NTN per provinsi -> NTT TERENDAH
+  2. Line : NTN NTT per tahun vs TARGET NTN nasional (Renstra KKP 2020-2024 & 2025-2029) & garis impas 100
+  3. Bar  : per tahun, 5 provinsi NTN TERENDAH (NTT merah)
+Pakai: python grafik_latar_belakang_ntp_ntt.py [2026|2025]  (2026 = Jan-Okt).
+Data: BPS var 1741 subsektor 'Nelayan' lewat data/olah/panel_bps.parquet. Nasional cocok LKj KKP 2024 (100,22/104,69/106,45/105,40/101,76).
+Target: LKj KKP 2024 Lampiran 4 (102/103/105/106/107; 2024 direvisi 108) & Renstra KKP 2025-2029 hlm. 120 (105-108, 106-108, ...).
+Hasil: Downloads/GRAFIK NTN NELAYAN NTT (UPDATE TARGET KKP)/versi 2020-<AKHIR>/
 """
 from pathlib import Path
 
@@ -17,10 +18,16 @@ from openpyxl import load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 SOROT, ABU, ABU_TUA, TEKS, TEKS2, MERAH, BIRU = "#257de0", "#c9c9c9", "#8a8a8a", "#191919", "#666666", "#d62728", "#4a7ebb"
-OUT = Path.home() / "Downloads" / "GRAFIK NTP NELAYAN NTT 2020-2025"
+import sys
+AKHIR = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
+OUT = Path.home() / "Downloads" / "GRAFIK NTN NELAYAN NTT (UPDATE TARGET KKP)" / f"versi 2020-{AKHIR}"
 OUT.mkdir(parents=True, exist_ok=True)
-SUMBER = "Sumber: BPS, Statistik Nilai Tukar Petani (2018=100), subsektor nelayan; rata-rata 12 bulan, diolah."
-PROV, TH, TARGET = "NUSA TENGGARA TIMUR", list(range(2020, 2026)), 105
+SUMBER = ("Sumber: BPS, Statistik Nilai Tukar Petani (2018=100), subsektor nelayan (= Nilai Tukar Nelayan/NTN); rata-rata bulanan"
+          + (", 2026 = Januari–Oktober" if AKHIR == 2026 else "") + ", diolah.")
+PROV, TH = "NUSA TENGGARA TIMUR", list(range(2020, AKHIR + 1))
+# Target NTN NASIONAL. 2020-2024: Renstra KKP 2020-2024 (Lampiran 4 LKj KKP 2024; 2024 direvisi 107 -> 108, Permen KP 15/2024).
+# 2025-2029: Renstra KKP 2025-2029 (Permen KP 18/2025) hlm. 120 = rentang (bawah, atas).
+TARGET = {2020: (102, 102), 2021: (103, 103), 2022: (105, 105), 2023: (106, 106), 2024: (108, 108), 2025: (105, 108), 2026: (106, 108)}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": ABU_TUA, "axes.labelcolor": TEKS,
                      "xtick.color": TEKS2, "ytick.color": TEKS2, "axes.spines.top": False, "axes.spines.right": False})
 koma = lambda x, n=2: f"{x:.{n}f}".replace(".", ",")
@@ -55,10 +62,12 @@ def tulis(nama, utama, catatan, rincian=None, judul_rincian="rincian"):
 
 d = pd.read_parquet("data/olah/panel_bps.parquet", columns=["var_id", "wilayah", "kategori", "bulan", "nilai"])
 d = d[(d["var_id"] == "1741") & (d["kategori"].str.strip() == "Nelayan") & d["bulan"].dt.year.isin(TH)]
-assert (d.groupby(d["bulan"].dt.year)["bulan"].nunique() == 12).all(), "ada tahun yang bulannya tidak lengkap"
+nb = d.groupby(d["bulan"].dt.year)["bulan"].nunique()
+assert (nb[nb.index < 2026] == 12).all(), "ada tahun yang bulannya tidak lengkap"
 w = d.groupby(["wilayah", d["bulan"].dt.year])["nilai"].mean().unstack()
 w = w.drop(index=[i for i in w.index if i.upper() == "INDONESIA"], errors="ignore")
-assert all(w[t].idxmin() == PROV for t in TH), "NTT tidak selalu terendah"
+TIDAK_TERENDAH = [t for t in TH if w[t].idxmin() != PROV]
+print("tahun NTT BUKAN terendah:", TIDAK_TERENDAH)
 
 # ---------- Grafik 1 ----------
 g1 = w[TH].copy()
@@ -74,18 +83,23 @@ ax.axvline(100, color=ABU_TUA, ls="--", lw=1.2)
 ax.text(100.4, len(g1) - 0.3, "100 = impas", color=TEKS2, fontsize=8.5, va="bottom")
 ax.set_xlim(80, g1["rata"].max() + 6)
 ax.set_ylim(-0.8, len(g1) + 0.4)
-ax.set_xlabel("Rata-rata NTP subsektor nelayan 2020–2025 (2018=100)")
+ax.set_xlabel(f"Rata-rata NTN (NTP subsektor nelayan) 2020–{AKHIR} (2018=100)")
 ax.tick_params(axis="y", labelsize=8)
-ax.set_title("Rata-rata Nilai Tukar Petani Subsektor Nelayan per Provinsi, 2020–2025", loc="left", fontsize=11, color=TEKS, pad=12)
+ax.set_title(f"Rata-rata Nilai Tukar Nelayan (NTN) per Provinsi, 2020–{AKHIR}", loc="left", fontsize=11, color=TEKS, pad=12)
 fig.text(0.01, 0.01, SUMBER + "\nSumbu mendatar dimulai dari 80. *Provinsi pemekaran 2022: rata-rata tahun yang tersedia.",
          fontsize=7.5, color=TEKS2, ha="left", va="bottom")
-simpan(fig, "grafik1_bar_NTP_nelayan_provinsi.png")
+simpan(fig, "grafik1_bar_NTN_nelayan_provinsi.png")
 
 # ---------- Grafik 2 ----------
 s = w.loc[PROV, TH]
 fig, ax = plt.subplots(figsize=(7.5, 4.3))
-ax.plot([2019.6, 2024.4], [TARGET, TARGET], color=ABU_TUA, lw=2.2)
-ax.text(2022, TARGET + 0.4, "Target RPJMN 2020–2024: NTP 105", ha="center", va="bottom", fontsize=8.5, color=TEKS)
+tt = [t for t in TH if t in TARGET]
+bw, ba = [TARGET[t][0] for t in tt], [TARGET[t][1] for t in tt]
+ax.fill_between(tt, bw, ba, color="#bbbbbb", alpha=0.45, lw=0)
+ax.plot(tt, bw, color=ABU_TUA, lw=2.2, marker="s", ms=5)
+for t, a, b in zip(tt, bw, ba):
+    ax.text(t, b + 0.5, str(a) if a == b else f"{a}–{b}", ha="center", va="bottom", fontsize=7.5, color=TEKS2)
+ax.text(tt[0] - 0.4, max(ba) + 2.6, "Target NTN nasional (Renstra KKP 2020–2024 & 2025–2029)", fontsize=8.5, color=TEKS, va="bottom")
 ax.axhline(100, color=ABU_TUA, ls="--", lw=1)
 ax.text(TH[0] - 0.4, 100.4, "100 = impas", fontsize=8, color=TEKS2, va="bottom")
 ax.plot(TH, s, color=SOROT, lw=2.4, marker="o", ms=7, markeredgecolor="white", markeredgewidth=1.5)
@@ -93,15 +107,15 @@ for x, y in zip(TH, s):
     ax.annotate(koma(y), (x, y), textcoords="offset points", xytext=(0, -17), ha="center", fontsize=8.5, color=SOROT, fontweight="bold")
 ax.text(TH[-1] + 0.15, s.iloc[-1] + 1.2, "NTT", color=SOROT, va="center", fontsize=9, fontweight="bold")
 ax.set_xlim(TH[0] - 0.5, TH[-1] + 1.3)
-ax.set_ylim(85, 108)
+ax.set_ylim(85, 115)
 ax.set_xticks(TH)
 ax.yaxis.set_major_locator(MultipleLocator(5))
 ax.grid(axis="y", color="#eeeeee")
-ax.set_ylabel("NTP subsektor nelayan (2018=100)")
-ax.set_title("NTP Subsektor Nelayan Nusa Tenggara Timur dan Target RPJMN, 2020–2025", loc="left", fontsize=10.5, color=TEKS, pad=12)
-fig.text(0.01, -0.02, SUMBER + "\nSumbu tegak dimulai dari 85. Target: RPJMN 2020–2024 (Perpres 18/2020), NTP 105 pada 2024.",
+ax.set_ylabel("NTN (2018=100)")
+ax.set_title(f"Nilai Tukar Nelayan (NTN) Nusa Tenggara Timur dan Target Nasional, 2020–{AKHIR}", loc="left", fontsize=10.5, color=TEKS, pad=12)
+fig.text(0.01, -0.02, SUMBER + "\nSumbu tegak dimulai dari 85. Target: Renstra KKP 2020–2024 (2024 = 108, revisi Permen KP 15/2024) dan Renstra KKP 2025–2029\n(Permen KP 18/2025; batas bawah–atas).",
          fontsize=7.5, color=TEKS2, ha="left", va="top")
-simpan(fig, "grafik2_line_NTP_nelayan_NTT_vs_target.png")
+simpan(fig, "grafik2_line_NTN_NTT_vs_target.png")
 
 # ---------- Grafik 3 ----------
 fig, ax = plt.subplots(figsize=(15, 5))
@@ -128,28 +142,36 @@ for c, t in tengah:
 ax.set_ylim(80, 103)
 ax.yaxis.set_major_locator(MultipleLocator(5))
 ax.set_xlim(-0.8, x - 1.2)
-ax.set_ylabel("NTP subsektor nelayan (2018=100)")
-ax.set_title("Lima Provinsi dengan NTP Subsektor Nelayan Terendah, 2020–2025", loc="left", fontsize=11, color=TEKS, pad=12)
+ax.set_ylabel("NTN (2018=100)")
+ax.set_title(f"Lima Provinsi dengan Nilai Tukar Nelayan (NTN) Terendah, 2020–{AKHIR}", loc="left", fontsize=11, color=TEKS, pad=12)
 fig.subplots_adjust(bottom=0.48)
 fig.text(0.01, 0.01, SUMBER + " Merah = Nusa Tenggara Timur (NTT). Sumbu tegak dimulai dari 80; garis putus = 100 (impas).",
          fontsize=7.5, color=TEKS2, ha="left", va="bottom")
-simpan(fig, "grafik3_bar_per_tahun_5_provinsi_NTP_nelayan_terendah.png")
+simpan(fig, "grafik3_bar_per_tahun_5_provinsi_NTN_terendah.png")
 
 # ---------- Excel ----------
-tulis("1_bar_NTP_nelayan_provinsi.xlsx", pd.DataFrame({"Provinsi": lab, "Rata-rata NTP nelayan 2020-2025": g1["rata"].round(2).values}), [
-    "Grafik 1 (BAR): rata-rata NTP subsektor nelayan 2020-2025 per provinsi, urut dari TERENDAH. Nusa Tenggara Timur terendah.",
-    "NTP = indeks harga yang diterima / indeks harga yang dibayar x 100. Di bawah 100 = biaya hidup & produksi naik lebih cepat dari pendapatan (merugi).",
-    "*Provinsi pemekaran 2022: rata-rata tahun yang tersedia."], w[TH].round(2).reset_index().rename(columns={"wilayah": "Provinsi"}), "per_tahun_semua_provinsi")
-tulis("2_line_NTP_nelayan_NTT_vs_target.xlsx", pd.DataFrame({"Tahun": TH, "NTP nelayan NTT": s.round(2).values,
-                                                             "Target RPJMN 2020-2024": [TARGET] * 5 + [None], "Garis impas": [100] * len(TH)}), [
-    "Grafik 2 (LINE): NTP subsektor nelayan NTT 2020-2025: SELALU di bawah 100 dan jauh di bawah target RPJMN (NTP 105).",
-    "Tren CENDERUNG TURUN 2020-2024 (94,20 -> 89,49) dengan kenaikan tipis 2023 (+0,87) & 2025 (+2,32) -> tulis 'cenderung menurun', BUKAN 'turun terus'.",
-    "Target: RPJMN 2020-2024 NTP 2024 = 105 (evaluasi Bappenas). NTN (nilai tukar nelayan) baseline RPJMN = 103. Target 2025-2029 belum dicek -> 2025 tanpa garis target.",
-    "CEK ULANG angka target di dokumen resmi RPJMN sebelum dikutip."])
-tulis("3_bar_per_tahun_5_provinsi_NTP_nelayan_terendah.xlsx", pd.DataFrame(baris), [
-    "Grafik 3 (BAR per tahun): 5 provinsi NTP subsektor nelayan TERENDAH tiap tahun 2020-2025, urut turun; NTT (merah) SELALU terendah.",
-    "Catatan: 2026 (10 bulan) TIDAK dipakai; pada 2026 Papua Barat Daya sempat lebih rendah dari NTT.",
-    "JUJUR: pada 2020 NTT hanya TIPIS lebih rendah dari Bengkulu (94,20 vs 94,29); tahun lain selisihnya jelas.",
-    "Cara di Excel: blok tabel -> Insert -> Clustered Column; warnai batang NTT merah; atur sumbu tegak mulai 80."])
-print(f"💾 {OUT}")
+RT = f"2020-{AKHIR}"
+K26 = " (2026 = rata-rata Januari-Oktober, data terbaru BPS)" if AKHIR == 2026 else ""
+tulis("1_bar_NTN_nelayan_provinsi.xlsx", pd.DataFrame({"Provinsi": lab, f"Rata-rata NTN {RT}": g1["rata"].round(2).values}), [
+    f"Grafik 1 (BAR): rata-rata NTN (NTP subsektor nelayan) {RT} per provinsi, urut dari TERENDAH. Nusa Tenggara Timur terendah{K26}.",
+    "NTN = indeks harga yang diterima nelayan / indeks harga yang dibayar nelayan x 100. Di bawah 100 = biaya naik lebih cepat dari pendapatan (merugi).",
+    "*Provinsi pemekaran 2022 (Papua Barat Daya dst.): rata-rata tahun yang tersedia saja."], w[TH].round(2).reset_index().rename(columns={"wilayah": "Provinsi"}), "per_tahun_semua_provinsi")
+naik = [f"{t} ({s[t] - s[t - 1]:+.2f})".replace(".", ",") for t in TH[1:] if s[t] > s[t - 1]]
+tulis("2_line_NTN_NTT_vs_target.xlsx", pd.DataFrame({"Tahun": TH, "NTN NTT": s.round(2).values,
+        "Target NTN nasional (batas bawah)": [TARGET[t][0] for t in TH], "Target NTN nasional (batas atas)": [TARGET[t][1] for t in TH],
+        "Garis impas": [100] * len(TH)}), [
+    f"Grafik 2 (LINE): NTN NTT {RT}{K26}: SELALU di bawah 100 dan SELALU jauh di bawah target NTN nasional.",
+    "JUJUR soal tren: turun 2020-2022 dan terendah 2024 (89,49), tapi NAIK pada: " + ", ".join(naik) + " -> tulis 'cenderung menurun / fluktuatif di bawah 100', BUKAN 'turun terus'.",
+    "Target 2020-2024: Renstra KKP 2020-2024 (Permen KP 17/2020), tercantum di Laporan Kinerja KKP 2024 Lampiran 4: 2020=102, 2021=103, 2022=105, 2023=106, 2024=107 (semula); target 2024 direvisi jadi 108 (Permen KP 15/2024; LKj KKP 2024 Tabel 4).",
+    "Target 2025-2029: Renstra KKP 2025-2029 (Permen KP 18/2025) hlm. 120: 2025 = 105-108, 2026 = 106-108, 2027 = 107-108, 2028 = 108-109, 2029 = 109-110.",
+    "Target ini target NASIONAL (bukan khusus NTT). Renstra KKP mengacu RPJMN; angka RPJMN 2025-2029 ada di Lampiran II Perpres 12/2025.",
+    "Link: https://www.kkp.go.id/download-pdf-akuntabilitas-kinerja/akuntabilitas-kinerja-pelaporan-kinerja-laporan-kinerja-final-tahun-2024.pdf",
+    "Link: https://ppid.kkp.go.id/media/uploads/document_information_public/RENSTRA_KKP_2025_-_2029_PermenKP_no_18_tahun_2025_asjtpf6.pdf"])
+c3 = [f"Grafik 3 (BAR per tahun): 5 provinsi NTN TERENDAH tiap tahun {RT}{K26}, urut turun; NTT merah."]
+c3 += ([f"JUJUR: NTT terendah setiap tahun KECUALI {', '.join(map(str, TIDAK_TERENDAH))} (Papua Barat Daya lebih rendah)."] if TIDAK_TERENDAH
+       else ["NTT SELALU terendah setiap tahun."])
+c3 += ["Pada 2020 NTT hanya TIPIS lebih rendah dari Bengkulu (94,20 vs 94,29).",
+       "Cara di Excel: blok tabel -> Insert -> Clustered Column; warnai batang NTT merah; atur sumbu tegak mulai 80."]
+tulis("3_bar_per_tahun_5_provinsi_NTN_terendah.xlsx", pd.DataFrame(baris), c3)
+print(f"OK {OUT}")
 print(s.round(2).to_dict())
