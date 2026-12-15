@@ -59,5 +59,6 @@ if "--simpan" in sys.argv:
     r = next(DL.glob("TUGAS KELOMPOK PENGELUARAN*/vektor_matriks.R")).read_text(encoding="utf-8")
     r = r.replace("data_pengeluaran_makanan_2025.csv", "data_perempuan_anak_2025.csv").replace("X <- as.matrix(data[, -1]) / 1000        # buang nama daerah; satuan jadi RIBU rupiah",
         'X <- as.matrix(data[, -(1:3)])          # buang Kode, Provinsi, Kabupaten/Kota\nrp <- c("Belanja_Telur_Susu", "Belanja_Buah", "Belanja_Rokok")\nX[, rp] <- X[, rp] / 1000               # belanja jadi RIBU rupiah')
+    i = r.index("data <- read.csv("); r = r[:i] + f'data <- read.csv("{(OUT / "data_perempuan_anak_2025.csv").as_posix()}")\n' + r[r.index("\n", i) + 1:]
     assert "rp <-" in r; (OUT / "vektor_matriks.R").write_text(r, encoding="utf-8"); print("OK", OUT)
 for k in ket: print(k["Link"])
