@@ -21,7 +21,7 @@ SOROT, ABU, ABU_TUA, TEKS, TEKS2, MERAH, BIRU = "#257de0", "#c9c9c9", "#8a8a8a",
 import sys
 AKHIR = int(sys.argv[1]) if len(sys.argv) > 1 else 2025
 RESMI = AKHIR <= 2025      # pakai angka TAHUNAN RESMI BPS (frek 'Y'); 2026 belum ada angka tahunan resmi
-OUT = (Path.home() / "Downloads" / f"GRAFIK NTN NELAYAN NTT 2020-{AKHIR} (URUTAN BARU)") if RESMI else \
+OUT = (Path.home() / "Downloads" / f"GRAFIK NTN NELAYAN NTT 2020-{AKHIR} (DENGAN PANDUAN EXCEL)") if RESMI else \
       (Path.home() / "Downloads" / "GRAFIK NTN NELAYAN NTT (UPDATE TARGET KKP)" / f"versi 2020-{AKHIR}")
 OUT.mkdir(parents=True, exist_ok=True)
 SUMBER = ("Sumber: BPS, Statistik Nilai Tukar Petani (2018=100), subsektor nelayan (= Nilai Tukar Nelayan/NTN); rata-rata bulanan"
@@ -189,6 +189,11 @@ c3 += ([f"JUJUR: NTT terendah setiap tahun KECUALI {', '.join(map(str, TIDAK_TER
        else ["NTT SELALU terendah setiap tahun."])
 c3 += [f"Pada 2020 NTT hanya TIPIS lebih rendah dari Bengkulu ({koma(w.loc[PROV, 2020])} vs {koma(w.loc['BENGKULU', 2020])}).",
        "Cara di Excel: blok tabel -> Insert -> Clustered Column; warnai batang NTT merah; atur sumbu tegak mulai 80."]
-tulis("2_bar_per_tahun_5_provinsi_NTN_terendah.xlsx", pd.DataFrame(baris), c3)
+siap = pd.DataFrame(baris)
+siap = pd.DataFrame({"Tahun": [str(t) if i == 0 else None for t, g in siap.groupby("Tahun", sort=False) for i in range(len(g))],
+                     "Provinsi": [{"Nusa Tenggara Timur": "NTT", "Nusa Tenggara Barat": "NTB"}.get(p, p.upper()) for p in siap["Provinsi"]],
+                     "NTN": siap["NTP nelayan"].values, "Garis 100": 100})
+c3 += ["Lembar 'siap_excel' = susunan siap grafik: kolom Tahun hanya diisi di baris pertama tiap tahun (TEKS), supaya Excel membuat sumbu 2 tingkat (provinsi di atas, tahun di bawah)."]
+tulis("2_bar_per_tahun_5_provinsi_NTN_terendah.xlsx", pd.DataFrame(baris), c3, siap, "siap_excel")
 print(f"OK {OUT}")
 print(s.round(2).to_dict())
