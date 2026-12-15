@@ -19,11 +19,14 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 SOROT, ABU, ABU_TUA, TEKS, TEKS2, MERAH, BIRU = "#257de0", "#c9c9c9", "#8a8a8a", "#191919", "#666666", "#d62728", "#4a7ebb"
 import sys
-AKHIR = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
-OUT = Path.home() / "Downloads" / "GRAFIK NTN NELAYAN NTT (UPDATE TARGET KKP)" / f"versi 2020-{AKHIR}"
+AKHIR = int(sys.argv[1]) if len(sys.argv) > 1 else 2025
+RESMI = AKHIR <= 2025      # pakai angka TAHUNAN RESMI BPS (frek 'Y'); 2026 belum ada angka tahunan resmi
+OUT = (Path.home() / "Downloads" / f"GRAFIK NTN NELAYAN NTT 2020-{AKHIR} (FINAL)") if RESMI else \
+      (Path.home() / "Downloads" / "GRAFIK NTN NELAYAN NTT (UPDATE TARGET KKP)" / f"versi 2020-{AKHIR}")
 OUT.mkdir(parents=True, exist_ok=True)
 SUMBER = ("Sumber: BPS, Statistik Nilai Tukar Petani (2018=100), subsektor nelayan (= Nilai Tukar Nelayan/NTN); rata-rata bulanan"
-          + (", 2026 = Januari–Oktober" if AKHIR == 2026 else "") + ", diolah.")
+          + (", 2026 = Januari–Oktober" if AKHIR == 2026 else "") + ", diolah.") if not RESMI else \
+         "Sumber: BPS, NTP (Nilai Tukar Petani) menurut Provinsi (2018=100), subsektor Nelayan (= Nilai Tukar Nelayan/NTN), angka Tahunan."
 PROV, TH = "NUSA TENGGARA TIMUR", list(range(2020, AKHIR + 1))
 # Target NTN NASIONAL. 2020-2024: Renstra KKP 2020-2024 (Lampiran 4 LKj KKP 2024; 2024 direvisi 107 -> 108, Permen KP 15/2024).
 # 2025-2029: Renstra KKP 2025-2029 (Permen KP 18/2025) hlm. 120 = rentang (bawah, atas).
@@ -45,7 +48,7 @@ def tulis(nama, utama, catatan, rincian=None, judul_rincian="rincian"):
         utama.to_excel(w, sheet_name="data_grafik", index=False)
         if rincian is not None:
             rincian.to_excel(w, sheet_name=judul_rincian, index=False)
-        pd.DataFrame({"keterangan": catatan + [SUMBER + " API resmi webapi.bps.go.id (var 1741)."]}).to_excel(w, sheet_name="keterangan", index=False)
+        pd.DataFrame({"keterangan": catatan + [SUMBER + " Link: https://www.bps.go.id/id/statistics-table/2/MTc0MSMy/nilai-tukar-petani-menurut-provinsi--2018-100-.html (pilih Nelayan, Tahunan)."]}).to_excel(w, sheet_name="keterangan", index=False)
     wb = load_workbook(f)
     for ws in wb.worksheets:
         for c in ws[1]:
@@ -60,10 +63,15 @@ def tulis(nama, utama, catatan, rincian=None, judul_rincian="rincian"):
     wb.save(f)
 
 
-d = pd.read_parquet("data/olah/panel_bps.parquet", columns=["var_id", "wilayah", "kategori", "bulan", "nilai"])
+d = pd.read_parquet("data/olah/panel_bps.parquet", columns=["var_id", "wilayah", "kategori", "frek", "bulan", "nilai"])
 d = d[(d["var_id"] == "1741") & (d["kategori"].str.strip() == "Nelayan") & d["bulan"].dt.year.isin(TH)]
-nb = d.groupby(d["bulan"].dt.year)["bulan"].nunique()
-assert (nb[nb.index < 2026] == 12).all(), "ada tahun yang bulannya tidak lengkap"
+if RESMI:   # angka 'Tahunan' yang diterbitkan BPS sendiri
+    d = d[d["frek"] == "Y"]
+    assert not d.assign(th=d["bulan"].dt.year).duplicated(["wilayah", "th"]).any()
+else:
+    d = d[d["frek"] == "M"]
+    nb = d.groupby(d["bulan"].dt.year)["bulan"].nunique()
+    assert (nb[nb.index < 2026] == 12).all(), "ada tahun yang bulannya tidak lengkap"
 w = d.groupby(["wilayah", d["bulan"].dt.year])["nilai"].mean().unstack()
 w = w.drop(index=[i for i in w.index if i.upper() == "INDONESIA"], errors="ignore")
 TIDAK_TERENDAH = [t for t in TH if w[t].idxmin() != PROV]
@@ -78,8 +86,9 @@ fig, ax = plt.subplots(figsize=(7.5, 9.5))
 fig.subplots_adjust(bottom=0.12)
 ax.barh(lab, g1["rata"], color=[SOROT if x == PROV else ABU for x in g1.index], height=0.72, edgecolor="white", linewidth=1)
 for i, (x, v) in enumerate(zip(g1.index, g1["rata"])):
-    ax.text(v + 0.4, i, koma(v), va="center", fontsize=7.5, color=TEKS if x == PROV else TEKS2, fontweight="bold" if x == PROV else "normal")
-ax.axvline(100, color=ABU_TUA, ls="--", lw=1.2)
+    ax.text(v + 0.4, i, koma(v), va="center", fontsize=7.5, color=TEKS if x == PROV else TEKS2, fontweight="bold" if x == PROV else "normal",
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.6), zorder=3)
+ax.axvline(100, color=ABU_TUA, ls="--", lw=1.2, zorder=1)
 ax.text(100.4, len(g1) - 0.3, "100 = impas", color=TEKS2, fontsize=8.5, va="bottom")
 ax.set_xlim(80, g1["rata"].max() + 6)
 ax.set_ylim(-0.8, len(g1) + 0.4)
