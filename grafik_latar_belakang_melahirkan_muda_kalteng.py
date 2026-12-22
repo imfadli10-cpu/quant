@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 SOROT, ABU, ABU_TUA, TEKS, TEKS2, MERAH, BIRU = "#257de0", "#c9c9c9", "#8a8a8a", "#191919", "#666666", "#d62728", "#4a7ebb"
 TH = list(range(2020, 2026))
 PROV = "KALIMANTAN TENGAH"
-OUT = Path.home() / "Downloads" / "GRAFIK MELAHIRKAN USIA MUDA KALTENG 2020-2025"
+OUT = Path.home() / "Downloads" / "GRAFIK MELAHIRKAN USIA MUDA KALTENG 2020-2025 (TARGET RPJMN RESMI)"
 OUT.mkdir(parents=True, exist_ok=True)
 TARGET = {2020: 10.19, 2021: 9.80, 2022: 9.44, 2023: 9.08, 2024: 8.74, 2025: 6.45}
 SRC_T = {**{t: "Renstra KemenPPPA 2020-2024 (Permen PPPA No. 6 Tahun 2021), Tabel 4.2, Indikator SP 1.2 butir b, hlm. 154 PDF" for t in range(2020, 2025)},
@@ -147,7 +147,7 @@ fig, ax = plt.subplots(figsize=(7.5, 4.3))
 ax.plot(TH[:5], tg[:5], color=ABU_TUA, lw=2.2, marker="s", ms=5)
 ax.plot(TH[4:], tg[4:], color=ABU_TUA, lw=1.6, ls=":", marker="s", ms=5)
 for t, v in zip(TH, tg):
-    ax.annotate(koma(v), (t, v), textcoords="offset points", xytext=(-7, 5), ha="right", fontsize=7.5, color=ABU_TUA)
+    ax.annotate(koma(v), (t, v), textcoords="offset points", xytext=(0, -15) if t == 2025 else (-7, 5), ha="center" if t == 2025 else "right", fontsize=7.5, color=ABU_TUA)
 ax.text(TH[0] - 0.4, 2.2, "Target nasional: 2020–2024 Renstra KemenPPPA; 2025 RPJMN 2025–2029", fontsize=7.8, color=ABU_TUA)
 ax.plot(TH, i3, color=TEKS2, lw=1.6, ls="--", marker="o", ms=4)
 for t, v in zip(TH, i3):
