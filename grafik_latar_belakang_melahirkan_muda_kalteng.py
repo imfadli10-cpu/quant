@@ -5,7 +5,7 @@ Indikator BURUK (makin tinggi makin buruk) -> masalah = TERTINGGI. Semua angka =
   2. Bar  : per tahun, 5 provinsi proporsi perempuan pernah kawin 15-49 th yang melahirkan anak lahir hidup pertama < 20 th TERTINGGI
             (Kalteng merah) -> Kalteng SELALU tertinggi 2020-2025
   3. Line : Proporsi perempuan 20-24 th yang kawin sebelum 18 th (perkawinan anak) Kalteng vs Indonesia vs TARGET
-            (2020-2024: Renstra KemenPPPA, Permen PPPA 6/2021 Tabel 4.2 hlm. 154; 2025: RPJMN 2025-2029 menurut Kemenko PMK)
+            (2020-2024: Renstra KemenPPPA, Permen PPPA 6/2021 Tabel 4.2 hlm. 154; 2025: RPJMN 2025-2029, Lampiran II Perpres 12/2025 hlm. 261)
 Data: BPS API var 192 (P0 Maret), 2198 (melahirkan pertama < 20 th, tabel kab/kota yang memuat provinsi), 1360 (perkawinan anak).
 """
 import sys
@@ -25,9 +25,9 @@ TH = list(range(2020, 2026))
 PROV = "KALIMANTAN TENGAH"
 OUT = Path.home() / "Downloads" / "GRAFIK MELAHIRKAN USIA MUDA KALTENG 2020-2025"
 OUT.mkdir(parents=True, exist_ok=True)
-TARGET = {2020: 10.19, 2021: 9.80, 2022: 9.44, 2023: 9.08, 2024: 8.74, 2025: 5.61}
+TARGET = {2020: 10.19, 2021: 9.80, 2022: 9.44, 2023: 9.08, 2024: 8.74, 2025: 6.45}
 SRC_T = {**{t: "Renstra KemenPPPA 2020-2024 (Permen PPPA No. 6 Tahun 2021), Tabel 4.2, Indikator SP 1.2 butir b, hlm. 154 PDF" for t in range(2020, 2025)},
-         2025: "RPJMN 2025-2029 (Perpres 12/2025), dikutip Kemenko PMK; BELUM dicek langsung di lampiran Perpres"}
+         2025: "RPJMN 2025-2029, Lampiran II Perpres No. 12 Tahun 2025, hlm. 261 (KP 04.17.02, indikator 01; pengampu KemenPPPA)"}
 LINK_RENSTRA = "https://peraturan.bpk.go.id/Download/294812/Nomer%206%20Tahun%202021.pdf"
 LINK_PMK = "https://kemenkopmk.go.id/tak-tercatat-tak-terlindungi-kemenko-pmk-tekankan-bahaya-sunyi-perkawinan-anak-tanpa-bukti-hukum"
 LINK_2198 = "https://www.bps.go.id/id/statistics-table/2/MjE5OCMy/proporsi-perempuan-pernah-kawin-15-49-tahun-yang-melahirkan-anak-lahir-hidup-yang-pertama-kali-berumur-kurang-dari-20-tahun-menurut-kabupaten-kota.html"
@@ -166,7 +166,7 @@ ax.set_ylabel("Persen (%)")
 ax.set_title(f"Perkawinan Anak di Kalimantan Tengah, Indonesia, dan Target, 2020–{TH[-1]}", loc="left", fontsize=10.5, color=TEKS, pad=12)
 ax.text(TH[-1] + 0.3, tg[-1] + 0.4, "Target", color=ABU_TUA, va="center", fontsize=8.5)
 fig.text(0.01, -0.02, "Sumber: BPS, Proporsi Perempuan Umur 20-24 Tahun yang Berstatus Kawin atau Hidup Bersama Sebelum Umur 18 Tahun menurut Provinsi;"
-         "\ntarget: Renstra KemenPPPA 2020–2024 (Permen PPPA No. 6/2021, Tabel 4.2) dan RPJMN 2025–2029 (dikutip Kemenko PMK).",
+         "\ntarget: Renstra KemenPPPA 2020–2024 (Permen PPPA No. 6/2021, Tabel 4.2) dan RPJMN 2025–2029 (Lampiran II Perpres No. 12/2025).",
          fontsize=7.5, color=TEKS2, ha="left", va="top")
 simpan(fig, "grafik3_line_perkawinan_anak_Kalteng_vs_target.png")
 
@@ -197,10 +197,10 @@ tulis("3_line_perkawinan_anak_Kalteng_vs_target.xlsx", pd.DataFrame({
     "punya TARGET RESMI, sedangkan indikator grafik 2 tidak punya target sendiri -> grafik 3 memakai target perkawinan anak.",
     "Target 2020–2024: Renstra KemenPPPA 2020–2024 (Permen PPPA No. 6 Tahun 2021), Tabel 4.2 Matriks Kinerja, SP 1.2 'Meningkatnya pemenuhan hak anak', "
     "indikator b '% perempuan usia 20-24 tahun yang menikah sebelum usia 18 tahun', hlm. 154 PDF: 10,19; 9,80; 9,44; 9,08; 8,74 (baseline 2019: 10,82).",
-    "Target 2025 (5,61%): RPJMN 2025–2029, dikutip Kemenko PMK. BELUM dicek langsung di lampiran Perpres 12/2025 -> periksa di dokumen RPJMN 2025–2029 sebelum dipakai.",
+    "Target 2025 (6,45%): RPJMN 2025–2029, Lampiran II Perpres No. 12 Tahun 2025, hlm. 261, KP 04.17.02 'Perlindungan Anak dari Tindak Kekerasan, Eksploitasi, Penelantaran, Perkawinan Anak dan Perlakuan Salah Lainnya', indikator 01 'Proporsi perempuan umur 20-24 tahun yang menikah sebelum 18 tahun': baseline 6,92 (2023), target 2025 6,45, target 2029 5,03; pengampu Kementerian PPPA. (Angka 5,61% yang beredar di berita Kemenko PMK TIDAK sesuai dokumen resmi.)",
     "JUJUR soal tren: perkawinan anak Kalteng TURUN tiap tahun (16,35 -> 8,53), tetapi tetap di atas target dan di atas Indonesia. Tulis 'menurun namun "
     "selalu belum mencapai target', BUKAN 'memburuk'.",
-    "Link Renstra KemenPPPA: " + LINK_RENSTRA, "Link Kemenko PMK (target 2025): " + LINK_PMK,
+    "Link Renstra KemenPPPA: " + LINK_RENSTRA, "Dokumen RPJMN 2025-2029: Perpres No. 12 Tahun 2025, Lampiran II (file diunduh dari JDIH resmi).",
     "Sumber data: BPS, Proporsi Perempuan Umur 20-24 Tahun yang Berstatus Kawin atau Berstatus Hidup Bersama Sebelum Umur 18 Tahun Menurut Provinsi. Link: " + LINK_1360],
     kwn.loc[PROVS + [IND], TH].reset_index().rename(columns={"index": "Provinsi", "wilayah": "Provinsi"}), "semua_provinsi")
 print("OK", OUT)
