@@ -1,12 +1,11 @@
 # Imputasi missing values dan penanganan data tidak seimbang (SMOTE dan Tomek Links)
 # Data: FDA Adverse Event Reporting System (FAERS) Q4 2025
 
+# %% 0. Import pustaka dan pengaturan
 import time
 import warnings
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -24,15 +23,19 @@ warnings.filterwarnings("ignore")
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 30)
 SEED = 42
-FOLDER = Path(__file__).resolve().parent
-FILE_EXCEL = FOLDER / "FAERS_Q4_2025_Adverse_Event_Reports.xlsx"
+NAMA_FILE = "FAERS_Q4_2025_Adverse_Event_Reports.xlsx"
+try:
+    FOLDER = Path(__file__).resolve().parent
+except NameError:
+    FOLDER = Path.cwd()
+    if not (FOLDER / NAMA_FILE).exists():
+        FOLDER = Path.home() / "Downloads" / "TUGAS MANDIRI - FAERS Q4 2025"
+FILE_EXCEL = FOLDER / NAMA_FILE
 OUT = FOLDER / "output"
 OUT.mkdir(exist_ok=True)
-mulai = time.time()
+print("Folder kerja:", FOLDER)
 
-
-# 1. Membaca data
-print("\n1. Membaca data")
+# %% 1. Membaca data
 try:
     df = pd.read_excel(FILE_EXCEL, sheet_name="data", engine="calamine")
 except ImportError:
@@ -40,9 +43,7 @@ except ImportError:
 print("Ukuran data (baris, kolom):", df.shape)
 print(df.head())
 
-
-# 2. Pra-pemrosesan
-print("\n2. Pra-pemrosesan")
+# %% 2. Pra-pemrosesan
 faktor_umur = {"YR": 1, "DEC": 10, "MON": 1 / 12, "WK": 1 / 52.1775, "DY": 1 / 365.25, "HR": 1 / 8766}
 df["age_years"] = df["age"] * df["age_cod"].map(faktor_umur)
 df.loc[(df["age_years"] < 0) | (df["age_years"] > 120), "age_years"] = np.nan
@@ -70,13 +71,14 @@ print("Variabel kategorik:", CAT)
 print("Ukuran data analisis:", data.shape)
 print(data[["age_years", "wt_kg"]].describe().round(2))
 
-
-# 3. Missing values
-print("\n3. Missing values")
+# %% 3. Missing values
 miss = pd.DataFrame({"jumlah_missing": data.isna().sum(), "persen_missing": (data.isna().mean() * 100).round(2)})
 miss = miss.sort_values("persen_missing", ascending=False)
 print(miss)
 miss.to_csv(OUT / "01_tabel_missing.csv")
+
+print("\nProporsi meninggal menurut status umur:")
+print(data.groupby(data["age_years"].isna())[TARGET].mean().rename({False: "umur tercatat", True: "umur missing"}).round(4))
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
 m = miss[miss.persen_missing > 0]
@@ -88,14 +90,9 @@ ax.set_title("Persentase Missing Values per Variabel (FAERS Q4 2025)")
 ax.set_xlim(0, 100)
 plt.tight_layout()
 plt.savefig(OUT / "01_grafik_missing.png", dpi=150)
-plt.close()
+plt.show()
 
-print("\nProporsi meninggal menurut status umur:")
-print(data.groupby(data["age_years"].isna())[TARGET].mean().rename({False: "umur tercatat", True: "umur missing"}).round(4))
-
-
-# 4. Perbandingan metode imputasi (Mean, Median, MICE)
-print("\n4. Perbandingan metode imputasi")
+# %% 4. Perbandingan metode imputasi (Mean, Median, MICE)
 # 20% nilai yang diketahui disembunyikan, lalu hasil imputasi dibandingkan dengan nilai aslinya
 rng = np.random.default_rng(SEED)
 lengkap = data.dropna(subset=["age_years", "wt_kg"]).sample(n=20000, random_state=SEED)
@@ -123,9 +120,7 @@ terbaik = hasil_imp.loc[hasil_imp.groupby("variabel").RMSE.idxmin(), ["variabel"
 print("\nRMSE terkecil:")
 print(terbaik.to_string(index=False))
 
-
-# 5. Split data dan imputasi final
-print("\n5. Split data dan imputasi")
+# %% 5. Split data dan imputasi final
 X, y = data[NUM + CAT], data[TARGET].astype(int)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, stratify=y, random_state=SEED)
 print(f"Data latih: {len(X_train):,} baris | Data uji: {len(X_test):,} baris")
@@ -145,6 +140,12 @@ print("\nRata-rata sebelum dan sesudah imputasi (data latih):")
 print(pd.DataFrame({"sebelum": X_train[["age_years", "wt_kg"]].mean(),
                     "sesudah": Xtr_num[["age_years", "wt_kg"]].mean()}).round(2))
 
+enc = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+sc = StandardScaler()
+Xtr = np.hstack([sc.fit_transform(Xtr_num), enc.fit_transform(Xtr_cat)])
+Xte = np.hstack([sc.transform(Xte_num), enc.transform(Xte_cat)])
+print("Jumlah fitur setelah one-hot encoding:", Xtr.shape[1])
+
 fig, axs = plt.subplots(1, 2, figsize=(11, 4))
 for ax, kol, sat in zip(axs, ["age_years", "wt_kg"], ["tahun", "kg"]):
     ax.hist(X_train[kol].dropna(), bins=60, alpha=0.6, density=True, label="data asli (tanpa missing)", color="#4a7ebb")
@@ -153,17 +154,9 @@ for ax, kol, sat in zip(axs, ["age_years", "wt_kg"], ["tahun", "kg"]):
     ax.legend(fontsize=8)
 plt.tight_layout()
 plt.savefig(OUT / "03_distribusi_sebelum_sesudah_imputasi.png", dpi=150)
-plt.close()
+plt.show()
 
-enc = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
-sc = StandardScaler()
-Xtr = np.hstack([sc.fit_transform(Xtr_num), enc.fit_transform(Xtr_cat)])
-Xte = np.hstack([sc.transform(Xte_num), enc.transform(Xte_cat)])
-print("Jumlah fitur setelah one-hot encoding:", Xtr.shape[1])
-
-
-# 6. SMOTE dan Tomek Links (data latih saja)
-print("\n6. SMOTE dan Tomek Links")
+# %% 6. SMOTE dan Tomek Links (data latih saja)
 skenario = {"Tanpa penanganan": (Xtr, y_train.to_numpy())}
 
 t = time.time()
@@ -200,11 +193,9 @@ ax.set_title("Distribusi Kelas Sebelum dan Sesudah SMOTE / Tomek Links")
 ax.legend()
 plt.tight_layout()
 plt.savefig(OUT / "05_distribusi_kelas.png", dpi=150)
-plt.close()
+plt.show()
 
-
-# 7. Regresi logistik dan evaluasi di data uji
-print("\n7. Pemodelan dan evaluasi")
+# %% 7. Regresi logistik dan evaluasi di data uji
 hasil, prob = [], {}
 for nama, (Xs, ys) in skenario.items():
     model = LogisticRegression(max_iter=2000, random_state=SEED)
@@ -238,6 +229,4 @@ for ax in axs:
     ax.legend(fontsize=8)
 plt.tight_layout()
 plt.savefig(OUT / "07_kurva_roc_pr.png", dpi=150)
-plt.close()
-
-print(f"\nSelesai dalam {(time.time() - mulai) / 60:.1f} menit. Output tersimpan di folder: {OUT}")
+plt.show()
