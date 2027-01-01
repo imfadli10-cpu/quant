@@ -1,39 +1,18 @@
-# -*- coding: utf-8 -*-
-"""
-TUGAS MANDIRI: Imputasi Missing Values & Penanganan Data Tidak Seimbang (SMOTE dan Tomek Links)
-Dataset : FDA Adverse Event Reporting System (FAERS) - Q4 2025 (U.S. Food and Drug Administration)
-          385.288 laporan efek samping obat, Oktober-Desember 2025
-Target  : DIED (1 = pasien meninggal, 0 = tidak)  -> kelas minoritas hanya ~6,8%
-Sumber  : https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html
+# Imputasi missing values dan penanganan data tidak seimbang (SMOTE dan Tomek Links)
+# Data: FDA Adverse Event Reporting System (FAERS) Q4 2025
 
-Alur:
-  1. Membaca data Excel
-  2. Pra-pemrosesan (satuan umur & berat, kode 'Unknown' -> missing, kategori jarang digabung)
-  3. Eksplorasi missing values
-  4. Imputasi missing values: perbandingan Mean, Median, dan MICE (IterativeImputer) pada umur & berat
-  5. Pembagian data latih/uji (stratified) + imputasi final (fit di data latih saja)
-  6. Penanganan data tidak seimbang: (a) tanpa penanganan, (b) SMOTE, (c) Tomek Links
-  7. Pemodelan Regresi Logistik & evaluasi di data uji (recall, precision, F1, ROC-AUC, PR-AUC)
-
-Kebutuhan pustaka: pip install pandas numpy scikit-learn imbalanced-learn matplotlib openpyxl python-calamine
-Cara menjalankan : simpan file Excel di folder yang sama dengan file ini, lalu: python tugas_faers_imputasi_smote_tomek.py
-"""
-
-# =====================================================================================
-# 0. IMPORT PUSTAKA & PENGATURAN
-# =====================================================================================
 import time
 import warnings
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")                         # simpan grafik ke file (tanpa membuka jendela)
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from imblearn.over_sampling import SMOTE
 from imblearn.under_sampling import TomekLinks
-from sklearn.experimental import enable_iterative_imputer  # noqa: F401  (wajib sebelum IterativeImputer)
+from sklearn.experimental import enable_iterative_imputer  # noqa: F401
 from sklearn.impute import IterativeImputer, SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (average_precision_score, classification_report, confusion_matrix, f1_score,
@@ -52,41 +31,30 @@ OUT.mkdir(exist_ok=True)
 mulai = time.time()
 
 
-def judul(teks):
-    print("\n" + "=" * 90 + f"\n{teks}\n" + "=" * 90)
-
-
-# =====================================================================================
-# 1. MEMBACA DATA
-# =====================================================================================
-judul("1. MEMBACA DATA")
+# 1. Membaca data
+print("\n1. Membaca data")
 try:
-    df = pd.read_excel(FILE_EXCEL, sheet_name="data", engine="calamine")   # cepat (~40 detik)
+    df = pd.read_excel(FILE_EXCEL, sheet_name="data", engine="calamine")
 except ImportError:
-    df = pd.read_excel(FILE_EXCEL, sheet_name="data")                      # cadangan: openpyxl (lebih lambat)
+    df = pd.read_excel(FILE_EXCEL, sheet_name="data")
 print("Ukuran data (baris, kolom):", df.shape)
 print(df.head())
 
-# =====================================================================================
-# 2. PRA-PEMROSESAN
-# =====================================================================================
-judul("2. PRA-PEMROSESAN")
-# 2a. Umur -> tahun (FAERS mencatat umur dengan satuan berbeda di kolom age_cod)
+
+# 2. Pra-pemrosesan
+print("\n2. Pra-pemrosesan")
 faktor_umur = {"YR": 1, "DEC": 10, "MON": 1 / 12, "WK": 1 / 52.1775, "DY": 1 / 365.25, "HR": 1 / 8766}
 df["age_years"] = df["age"] * df["age_cod"].map(faktor_umur)
-df.loc[(df["age_years"] < 0) | (df["age_years"] > 120), "age_years"] = np.nan     # nilai mustahil -> missing
+df.loc[(df["age_years"] < 0) | (df["age_years"] > 120), "age_years"] = np.nan
 
-# 2b. Berat -> kilogram
 df["wt_kg"] = np.where(df["wt_cod"] == "LBS", df["wt"] * 0.453592, df["wt"])
-df.loc[(df["wt_kg"] <= 0) | (df["wt_kg"] > 300), "wt_kg"] = np.nan                  # nilai mustahil -> missing
+df.loc[(df["wt_kg"] <= 0) | (df["wt_kg"] > 300), "wt_kg"] = np.nan
 
-# 2c. Cara pemberian obat: 'Unknown' = informasi tidak ada -> missing; jenis intravena digabung
 rute = df["ps_route"].replace({"Unknown": np.nan})
 rute = rute.where(~rute.fillna("").str.startswith("Intravenous"), "Intravenous")
 top_rute = rute.value_counts().head(6).index
 df["route"] = rute.where(rute.isin(top_rute) | rute.isna(), "Other")
 
-# 2d. Kategori dengan terlalu banyak nilai -> ambil yang paling sering, sisanya 'Other'
 top_obat = df["ps_active_ingredient"].value_counts().head(20).index
 df["drug"] = df["ps_active_ingredient"].where(df["ps_active_ingredient"].isin(top_obat), "Other")
 top_negara = df["occr_country"].value_counts().head(10).index
@@ -95,19 +63,16 @@ df["country"] = df["occr_country"].where(df["occr_country"].isin(top_negara) | d
 NUM = ["age_years", "wt_kg", "n_drugs", "n_suspect_drugs", "n_reactions"]
 CAT = ["sex", "occp_cod", "i_f_code", "route", "country", "drug"]
 TARGET = "DIED"
-# Catatan: kolom outcome lain (rawat inap, mengancam nyawa, dll.) TIDAK dipakai karena dicatat bersamaan dengan
-# kematian (kebocoran informasi). Kolom tanggal & ID juga tidak dipakai.
+# kolom outcome lain tidak dipakai karena dicatat bersamaan dengan kematian
 data = df[NUM + CAT + [TARGET]].copy()
 print("Variabel numerik  :", NUM)
 print("Variabel kategorik:", CAT)
 print("Ukuran data analisis:", data.shape)
-print("\nRingkasan umur (tahun) & berat (kg) setelah konversi:")
 print(data[["age_years", "wt_kg"]].describe().round(2))
 
-# =====================================================================================
-# 3. EKSPLORASI MISSING VALUES
-# =====================================================================================
-judul("3. EKSPLORASI MISSING VALUES")
+
+# 3. Missing values
+print("\n3. Missing values")
 miss = pd.DataFrame({"jumlah_missing": data.isna().sum(), "persen_missing": (data.isna().mean() * 100).round(2)})
 miss = miss.sort_values("persen_missing", ascending=False)
 print(miss)
@@ -125,15 +90,13 @@ plt.tight_layout()
 plt.savefig(OUT / "01_grafik_missing.png", dpi=150)
 plt.close()
 
-print("\nProporsi pasien meninggal menurut status missing umur (apakah missing terjadi acak?):")
+print("\nProporsi meninggal menurut status umur:")
 print(data.groupby(data["age_years"].isna())[TARGET].mean().rename({False: "umur tercatat", True: "umur missing"}).round(4))
 
-# =====================================================================================
-# 4. IMPUTASI MISSING VALUES: PERBANDINGAN METODE (umur & berat)
-# =====================================================================================
-judul("4. IMPUTASI MISSING VALUES: PERBANDINGAN MEAN, MEDIAN, DAN MICE")
-# Cara menilai ketepatan imputasi: ambil baris yang umur & beratnya LENGKAP, sembunyikan 20% nilainya secara acak,
-# isi dengan tiap metode, lalu bandingkan dengan nilai aslinya (RMSE & MAE; makin kecil makin baik).
+
+# 4. Perbandingan metode imputasi (Mean, Median, MICE)
+print("\n4. Perbandingan metode imputasi")
+# 20% nilai yang diketahui disembunyikan, lalu hasil imputasi dibandingkan dengan nilai aslinya
 rng = np.random.default_rng(SEED)
 lengkap = data.dropna(subset=["age_years", "wt_kg"]).sample(n=20000, random_state=SEED)
 uji = lengkap[NUM].copy()
@@ -157,22 +120,20 @@ hasil_imp = pd.DataFrame(hasil_imp).round(3)
 print(hasil_imp.to_string(index=False))
 hasil_imp.to_csv(OUT / "02_perbandingan_imputasi.csv", index=False)
 terbaik = hasil_imp.loc[hasil_imp.groupby("variabel").RMSE.idxmin(), ["variabel", "metode"]]
-print("\nMetode dengan RMSE terkecil per variabel:")
+print("\nRMSE terkecil:")
 print(terbaik.to_string(index=False))
 
-# =====================================================================================
-# 5. PEMBAGIAN DATA & IMPUTASI FINAL (fit HANYA di data latih -> tidak bocor ke data uji)
-# =====================================================================================
-judul("5. PEMBAGIAN DATA LATIH/UJI & IMPUTASI FINAL")
+
+# 5. Split data dan imputasi final
+print("\n5. Split data dan imputasi")
 X, y = data[NUM + CAT], data[TARGET].astype(int)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, stratify=y, random_state=SEED)
 print(f"Data latih: {len(X_train):,} baris | Data uji: {len(X_test):,} baris")
 print("Proporsi DIED = 1 di latih:", round(y_train.mean(), 4), "| di uji:", round(y_test.mean(), 4))
 
-# numerik: MICE; hasil imputasi dibatasi di antara nilai terkecil & terbesar data latih (mencegah umur > 120 dsb.)
 imp_num = IterativeImputer(max_iter=10, random_state=SEED,
                            min_value=X_train[NUM].min().to_numpy(), max_value=X_train[NUM].max().to_numpy())
-imp_cat = SimpleImputer(strategy="most_frequent")                   # kategorik: modus (nilai paling sering)
+imp_cat = SimpleImputer(strategy="most_frequent")
 Xtr_num = pd.DataFrame(imp_num.fit_transform(X_train[NUM]), columns=NUM, index=X_train.index)
 Xte_num = pd.DataFrame(imp_num.transform(X_test[NUM]), columns=NUM, index=X_test.index)
 Xtr_cat = pd.DataFrame(imp_cat.fit_transform(X_train[CAT]), columns=CAT, index=X_train.index)
@@ -180,9 +141,9 @@ Xte_cat = pd.DataFrame(imp_cat.transform(X_test[CAT]), columns=CAT, index=X_test
 print("Missing setelah imputasi -> latih:", int(Xtr_num.isna().sum().sum() + Xtr_cat.isna().sum().sum()),
       "| uji:", int(Xte_num.isna().sum().sum() + Xte_cat.isna().sum().sum()))
 
-print("\nRata-rata umur & berat sebelum vs sesudah imputasi (data latih):")
-print(pd.DataFrame({"sebelum (tanpa missing)": X_train[["age_years", "wt_kg"]].mean(),
-                    "sesudah imputasi MICE": Xtr_num[["age_years", "wt_kg"]].mean()}).round(2))
+print("\nRata-rata sebelum dan sesudah imputasi (data latih):")
+print(pd.DataFrame({"sebelum": X_train[["age_years", "wt_kg"]].mean(),
+                    "sesudah": Xtr_num[["age_years", "wt_kg"]].mean()}).round(2))
 
 fig, axs = plt.subplots(1, 2, figsize=(11, 4))
 for ax, kol, sat in zip(axs, ["age_years", "wt_kg"], ["tahun", "kg"]):
@@ -194,17 +155,15 @@ plt.tight_layout()
 plt.savefig(OUT / "03_distribusi_sebelum_sesudah_imputasi.png", dpi=150)
 plt.close()
 
-# One-hot encoding (kategori -> kolom 0/1) & standardisasi (penting untuk SMOTE/Tomek yang memakai jarak)
 enc = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
 sc = StandardScaler()
 Xtr = np.hstack([sc.fit_transform(Xtr_num), enc.fit_transform(Xtr_cat)])
 Xte = np.hstack([sc.transform(Xte_num), enc.transform(Xte_cat)])
 print("Jumlah fitur setelah one-hot encoding:", Xtr.shape[1])
 
-# =====================================================================================
-# 6. PENANGANAN DATA TIDAK SEIMBANG: SMOTE & TOMEK LINKS (hanya pada DATA LATIH)
-# =====================================================================================
-judul("6. PENANGANAN DATA TIDAK SEIMBANG")
+
+# 6. SMOTE dan Tomek Links (data latih saja)
+print("\n6. SMOTE dan Tomek Links")
 skenario = {"Tanpa penanganan": (Xtr, y_train.to_numpy())}
 
 t = time.time()
@@ -221,13 +180,11 @@ dist = pd.DataFrame({k: pd.Series(v[1]).value_counts().sort_index() for k, v in 
 dist.columns = ["Tidak meninggal (0)", "Meninggal (1)"]
 dist["Total"] = dist.sum(axis=1)
 dist["% Meninggal"] = (dist["Meninggal (1)"] / dist["Total"] * 100).round(2)
-print("\nDistribusi kelas data latih per skenario:")
+print("\nDistribusi kelas data latih:")
 print(dist)
 dist.to_csv(OUT / "04_distribusi_kelas.csv")
-print("\nTomek Links menghapus", int(dist.loc["Tanpa penanganan", "Total"] - dist.loc["Tomek Links", "Total"]),
-      "baris kelas mayoritas yang berpasangan (Tomek link) dengan kelas minoritas.")
-print("SMOTE menambah", int(dist.loc["SMOTE", "Meninggal (1)"] - dist.loc["Tanpa penanganan", "Meninggal (1)"]),
-      "baris sintetis kelas minoritas.")
+print("\nBaris yang dihapus Tomek Links:", int(dist.loc["Tanpa penanganan", "Total"] - dist.loc["Tomek Links", "Total"]))
+print("Baris sintetis dari SMOTE:", int(dist.loc["SMOTE", "Meninggal (1)"] - dist.loc["Tanpa penanganan", "Meninggal (1)"]))
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
 xx = np.arange(len(dist))
@@ -245,10 +202,9 @@ plt.tight_layout()
 plt.savefig(OUT / "05_distribusi_kelas.png", dpi=150)
 plt.close()
 
-# =====================================================================================
-# 7. PEMODELAN & EVALUASI DI DATA UJI (data uji TIDAK di-resample)
-# =====================================================================================
-judul("7. PEMODELAN REGRESI LOGISTIK & EVALUASI")
+
+# 7. Regresi logistik dan evaluasi di data uji
+print("\n7. Pemodelan dan evaluasi")
 hasil, prob = [], {}
 for nama, (Xs, ys) in skenario.items():
     model = LogisticRegression(max_iter=2000, random_state=SEED)
@@ -260,11 +216,11 @@ for nama, (Xs, ys) in skenario.items():
     hasil.append({"Skenario": nama, "Recall": recall_score(y_test, pred), "Precision": precision_score(y_test, pred, zero_division=0),
                   "F1": f1_score(y_test, pred), "ROC-AUC": roc_auc_score(y_test, p), "PR-AUC": average_precision_score(y_test, p),
                   "TP": tp, "FN": fn, "FP": fp, "TN": tn})
-    print(f"\n--- {nama} ---")
+    print(f"\n{nama}")
     print("Confusion matrix [[TN FP] [FN TP]]:\n", confusion_matrix(y_test, pred))
     print(classification_report(y_test, pred, target_names=["Tidak meninggal", "Meninggal"], digits=3, zero_division=0))
 hasil = pd.DataFrame(hasil).set_index("Skenario")
-print("\nRINGKASAN EVALUASI (data uji):")
+print("\nRingkasan evaluasi (data uji):")
 print(hasil.round(3))
 hasil.round(4).to_csv(OUT / "06_hasil_evaluasi.csv")
 
@@ -284,5 +240,4 @@ plt.tight_layout()
 plt.savefig(OUT / "07_kurva_roc_pr.png", dpi=150)
 plt.close()
 
-judul("SELESAI")
-print(f"Waktu total: {(time.time() - mulai) / 60:.1f} menit. Semua tabel & grafik tersimpan di folder: {OUT}")
+print(f"\nSelesai dalam {(time.time() - mulai) / 60:.1f} menit. Output tersimpan di folder: {OUT}")
